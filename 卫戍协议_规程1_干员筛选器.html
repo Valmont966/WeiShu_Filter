@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>卫戍协议 · 规程1 干员特性筛选器</title>
+<style>
+  :root{
+    --bg:#f5f7fa; --panel:#ffffff; --line:#e3e8f0; --text:#1f2937; --muted:#6b7280;
+    --accent:#2563eb; --accent-soft:#e8f0fe; --stack:#0e7490; --stack-bg:#e0f5f7;
+    --combat:#c2410c; --combat-bg:#fff0e6; --prep:#4b5563; --prep-bg:#eef1f5;
+    --elite:#b45309; --elite-bg:#fff7e6; --danger:#dc2626;
+    --shadow:0 1px 2px rgba(16,24,40,.04),0 4px 14px rgba(16,24,40,.05);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.6}
+  button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+  button{cursor:pointer}
+  .top{background:var(--panel);border-bottom:1px solid var(--line);padding:16px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20}
+  .brand h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.2px}
+  .brand p{margin:2px 0 0;color:var(--muted);font-size:12px}
+  .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .search{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 11px;width:210px;outline:none}
+  .search:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+  .elite-box{display:flex;align-items:center;gap:8px;border:1px solid #f0d9a8;background:var(--elite-bg);padding:5px 8px 5px 12px;border-radius:10px}
+  .elite-box .lbl{font-size:12px;color:var(--elite);font-weight:600;white-space:nowrap}
+  .seg{display:flex;background:#fff;border:1px solid #e8d3a6;border-radius:7px;padding:2px}
+  .seg button{border:0;background:transparent;padding:5px 12px;border-radius:5px;font-size:13px;color:#8a6a2f}
+  .seg button.on{background:var(--elite);color:#fff;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px;font-size:13px}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .btn.primary:hover{background:#1d4ed8;color:#fff}
+  .wrap{display:grid;grid-template-columns:320px 1fr;gap:18px;padding:18px 24px 40px;max-width:1600px;margin:0 auto;align-items:start}
+  .side{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:18px;position:sticky;top:86px}
+  .side h2{font-size:14px;margin:0 0 4px}
+  .side .hint{font-size:11px;color:var(--muted);margin:0 0 14px}
+  .fgroup{margin-bottom:16px}
+  .fgroup>b{display:block;font-size:13px;color:#374151;margin-bottom:9px;letter-spacing:.3px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid var(--line);background:#fff;color:#374151;border-radius:999px;padding:7px 14px;font-size:13px;line-height:1.3;min-height:34px;transition:.12s}
+  .chip:hover{border-color:var(--accent);color:var(--accent)}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .chip.stack.on{background:var(--stack);border-color:var(--stack)}
+  .chip.combat.on{background:var(--combat);border-color:var(--combat)}
+  .chip.prep.on{background:var(--prep);border-color:var(--prep)}
+  .nested{margin:8px 0 0 10px;padding:9px 10px 9px 12px;border-left:2px solid var(--stack-bg);background:#f8fbfc;border-radius:0 8px 8px 0}
+  .nested.locked{opacity:.55}
+  .nested>b{font-size:11px;color:var(--stack)}
+  .mini{font-size:11px;color:var(--muted);margin-top:6px}
+  .side-actions{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+  .side-actions .btn{flex:1;padding:7px 6px;font-size:12px}
+  .main{min-width:0}
+  .resultbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .count{font-weight:700;font-size:15px}
+  .count span{color:var(--accent)}
+  .expr{font-size:12px;color:var(--muted);margin-top:2px;word-break:break-all}
+  .sortsel{border:1px solid var(--line);border-radius:7px;padding:6px 9px;background:#fff;font-size:12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:9px;transition:.15s}
+  .card:hover{border-color:#b9cdf0;transform:translateY(-1px);box-shadow:0 6px 18px rgba(16,24,40,.08)}
+  .chead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .cname{font-weight:700;font-size:15px}
+  .tier{font-size:11px;font-weight:700;color:#fff;background:var(--accent);padding:2px 8px;border-radius:6px;white-space:nowrap}
+  .tier.t5,.tier.t6{background:var(--elite)}
+  .covs{display:flex;flex-wrap:wrap;gap:4px}
+  .cov{font-size:11px;background:#f1f3f7;color:#475569;border-radius:5px;padding:2px 7px}
+  .tags{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+  .tag{font-size:11px;padding:2px 7px;border-radius:5px;font-weight:600}
+  .tag.stack{background:var(--stack-bg);color:var(--stack)}
+  .tag.combat{background:var(--combat-bg);color:var(--combat)}
+  .tag.prep{background:var(--prep-bg);color:var(--prep)}
+  .tag.time{background:#f5f3ff;color:#6d28d9;font-weight:500}
+  .trait{background:#f8fafc;border:1px solid #eef2f7;border-radius:8px;padding:9px 10px;font-size:12.5px;color:#334155;min-height:52px;white-space:pre-wrap;word-break:break-word}
+  .val{color:var(--elite);font-weight:700;background:var(--elite-bg);border-radius:3px;padding:0 2px}
+  .empty{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:12px}
+  .mask{position:fixed;inset:0;background:rgba(15,23,42,.42);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+  .mask.show{display:flex}
+  .modal{background:#fff;border-radius:14px;width:min(760px,100%);max-height:88vh;overflow:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+  .modal h3{margin:0 0 6px;font-size:17px}
+  .modal p.note{font-size:12px;color:var(--muted);margin:0 0 12px}
+  .modal textarea{width:100%;height:230px;border:1px solid var(--line);border-radius:8px;padding:10px;font-family:ui-monospace,Consolas,monospace;font-size:12px;resize:vertical;outline:none}
+  .modal textarea:focus{border-color:var(--accent)}
+  .modal .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+  .msg{font-size:12px;margin-left:auto;color:var(--muted)}
+  .msg.ok{color:#15803d}.msg.err{color:var(--danger)}
+  .guide{margin-top:16px;border-top:1px solid var(--line);padding-top:12px;font-size:12px;color:#4b5563}
+  .guide ol{margin:6px 0 0;padding-left:20px}
+  .guide li{margin:3px 0}
+  code{background:#f1f5f9;border-radius:4px;padding:1px 5px;font-size:11px}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;z-index:80;opacity:0;pointer-events:none;transition:.2s}
+  .toast.show{opacity:1}
+  .tabwrap{max-width:1600px;margin:0 auto;padding:12px 24px 0}
+  .tabwrap .tabs{width:320px}
+  .tabs{display:flex;gap:6px;background:#eef2f7;border-radius:10px;padding:4px}
+  .tabs button{border:0;background:transparent;padding:8px 18px;border-radius:7px;font-size:14px;font-weight:600;color:#475569}
+  .tabs button.on{background:#fff;color:var(--accent);box-shadow:0 1px 4px rgba(16,24,40,.12)}
+  .covinfo{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;box-shadow:var(--shadow);overflow:hidden}
+  .covinfo .ci-head{padding:10px 14px;background:#f8fafc;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+  .covinfo .ci-body{padding:12px 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(430px,1fr));gap:10px}
+  .covcard{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff}
+  .covcard .ct{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+  .covcard .cn{font-size:15px;font-weight:700}
+  .covcard .cb{font-size:11px;padding:2px 8px;border-radius:5px;background:#e8f0fe;color:var(--accent)}
+  .covcard .cb.minor{background:#eef1f5;color:#4b5563}
+  .covcard .cp{font-size:11px;color:var(--muted)}
+  .covcard .ce{font-size:12.5px;color:#334155;line-height:1.8;word-break:break-word}
+  .covcard .co{margin-top:8px;font-size:11px;color:var(--muted);line-height:1.7}
+  .covhr{border-top:1px dashed var(--line);margin:7px 0}
+  .enemybar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px}
+  .ecard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:var(--shadow)}
+  .ecard .en{font-weight:700;font-size:15px;margin-bottom:8px}
+  .simrow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .simcell{background:#f8fafc;border:1px solid #eef2f7;border-radius:8px;padding:8px;text-align:center}
+  .simcell .sl{font-size:11px;color:var(--muted)}
+  .simcell .sv{font-weight:700;font-size:14px;margin-top:2px}
+  .simcell .sr{font-size:11px;color:var(--danger);margin-top:2px}
+  .lvltable{width:100%;border-collapse:collapse;font-size:11px}
+  .lvltable th,.lvltable td{border:1px solid var(--line);padding:5px 4px;text-align:center;white-space:nowrap}
+  .lvltable th{background:#f1f5f9;position:sticky;top:0;z-index:1}
+  .lvltable tr:nth-child(even) td{background:#fafbfc}
+  .lvltable .secret{color:var(--danger);font-size:10px}
+  .lvwrap{max-height:330px;overflow:auto;margin-top:8px}
+  .simcell .sv.secret{color:var(--danger)}
+  .mech{margin-top:10px;border-top:1px solid var(--line);padding-top:9px}
+  .mech-t{font-size:11px;font-weight:700;color:var(--accent);margin-bottom:5px}
+  .mech-b{font-size:12px;color:#334155;line-height:1.85;white-space:normal;word-break:break-word}
+  .mech-b>br+br{display:none}
+  .gcard .gd{font-size:11px;color:var(--muted);margin:2px 0 8px}
+  .egroups{display:flex;flex-wrap:wrap;gap:5px}
+  .eg{font-size:11px;background:#f1f3f7;color:#475569;border-radius:5px;padding:2px 7px}
+  @media(max-width:900px){.wrap{grid-template-columns:1fr}.side{position:static}.top{padding:12px 16px}.wrap{padding:14px 16px}.covinfo .ci-body{grid-template-columns:1fr}.simrow{grid-template-columns:repeat(2,1fr)}.tabwrap{padding:12px 16px 0}.tabwrap .tabs{width:100%}}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="brand">
+    <h1>卫戍协议 · 规程1 干员特性筛选器</h1>
+    <p>《明日方舟》卫戍协议：规程 — 按阶级 / 盟约 / 特性多重筛选 <span id="dataInfo"></span></p>
+  </div>
+  <div class="tools">
+    <input id="search" class="search" type="search" placeholder="搜索干员或特性文字…">
+    <div class="elite-box" title="独立开关：只改变特性数值的显示，不参与筛选">
+      <span class="lbl">效果版本（独立开关）</span>
+      <div class="seg" id="eliteSeg">
+        <button data-elite="0" class="on">非精锐</button>
+        <button data-elite="1">精锐</button>
+      </div>
+    </div>
+    <button class="btn" id="openData">数据管理 / 导入</button>
+  </div>
+</div>
+
+<div class="tabwrap"><div class="tabs" id="mainTabs">
+  <button data-tab="operator" class="on">干员信息</button>
+  <button data-tab="enemy">敌人信息</button>
+</div></div>
+
+<div class="wrap" id="operatorView">
+  <aside class="side">
+    <h2>筛选条件</h2>
+    <p class="hint">同一组内多选＝“或”；不同组之间＝“且”。特性组与叠层时机为嵌套关系。</p>
+
+    <div class="fgroup">
+      <b>干员阶级</b>
+      <div class="chips" id="fTier"></div>
+    </div>
+
+    <div class="fgroup">
+      <b>大盟约（阵营）</b>
+      <div class="chips" id="fCovMajor"></div>
+    </div>
+
+    <div class="fgroup">
+      <b>小盟约</b>
+      <div class="chips" id="fCovMinor"></div>
+    </div>
+
+    <div class="fgroup">
+      <b>特性类别</b>
+      <div class="chips" id="fCat"></div>
+      <div class="nested locked" id="nestedTime">
+        <b>└ 叠层时机（仅对“叠层能力”生效）</b>
+        <div class="chips" id="fTime" style="margin-top:7px"></div>
+        <div class="mini">选中时机将自动包含“叠层能力”；取消叠层能力会清空时机。</div>
+      </div>
+    </div>
+
+    <div class="side-actions">
+      <button class="btn" id="clearBtn">清空筛选</button>
+      <button class="btn" id="allBtn">全选</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="covinfo" id="covInfo"></div>
+    <div class="resultbar">
+      <div>
+        <div class="count">匹配 <span id="cnt">0</span> / <span id="total">0</span> 名干员</div>
+        <div class="expr" id="expr">当前未设置筛选条件</div>
+      </div>
+      <select class="sortsel" id="sort">
+        <option value="tierAsc">排序：阶级 ↑ / 名称</option>
+        <option value="tierDesc">排序：阶级 ↓ / 名称</option>
+        <option value="name">排序：名称</option>
+      </select>
+    </div>
+    <div class="grid" id="grid"></div>
+  </main>
+</div>
+
+<div class="wrap" id="enemyView" style="display:none">
+  <aside class="side">
+    <h2>敌人筛选</h2>
+    <p class="hint">数据来源：PRTS 盟约记录 / 敌方资料。切换领袖与普通敌人，可再按分组或名称筛选。</p>
+    <div class="fgroup">
+      <b>敌人分类</b>
+      <div class="chips" id="fEnemyType">
+        <button class="chip echip on" data-et="leader">领袖</button>
+        <button class="chip echip" data-et="normal">普通敌人</button>
+      </div>
+    </div>
+    <div class="fgroup" id="fGroupWrap" style="display:none">
+      <b>战术特训分组</b>
+      <div class="chips" id="fGroup"></div>
+    </div>
+    <div class="side-actions">
+      <button class="btn" id="enemyClear">清空筛选</button>
+    </div>
+  </aside>
+  <main class="main">
+    <div class="enemybar">
+      <div>
+        <div class="count">匹配 <span id="enemyCnt">0</span> / <span id="enemyTotal">0</span> 项</div>
+        <div class="expr" id="enemyExpr"></div>
+      </div>
+      <input id="enemySearch" class="search" type="search" placeholder="搜索敌人名称…">
+    </div>
+    <div class="grid" id="enemyGrid"></div>
+  </main>
+</div>
+
+<div class="mask" id="mask">
+  <div class="modal">
+    <h3>数据管理</h3>
+    <p class="note">支持重新导入干员数据；导入后自动保存在本机浏览器，刷新页面仍然有效。</p>
+    <textarea id="paste" placeholder="在此粘贴表格区域（从腾讯文档直接复制），或粘贴 JSON 数组。&#10;示例：&#10;干员,阶级,盟约,触发,效果&#10;折桠,1阶,乌萨斯、不屈,进入休整期时,转化2/4层[乌萨斯]临时层数为固定层数"></textarea>
+    <div class="row">
+      <input type="file" id="file" accept=".csv,.tsv,.txt,.json">
+      <button class="btn primary" id="importBtn">导入数据</button>
+      <button class="btn" id="exportJson">导出 JSON</button>
+      <button class="btn" id="exportCsv">导出 CSV</button>
+      <button class="btn" id="resetBtn">恢复内置数据</button>
+      <span class="msg" id="msg"></span>
+    </div>
+    <div class="guide">
+      <b>导入格式说明</b>
+      <ol>
+        <li>直接从《卫戍协议》表格复制 <code>干员 / 阶级 / 盟约 / 触发 / 效果</code> 区域粘贴，制表符与逗号均可。</li>
+        <li>也支持 4 列格式 <code>干员,阶级,盟约,特性</code>，或 JSON 数组 <code>[{name,tier,covenants,trait}]</code>。</li>
+        <li>特性文本中的 <code>2/4</code> 表示“非精锐/精锐”数值；<code>普通：…；精锐：…</code> 会按版本自动切换显示。</li>
+        <li>类别由特性文本自动判定：含层数变化→叠层能力；含属性/伤害强化→战斗能力；其余→整备特性。</li>
+      </ol>
+    </div>
+    <div class="row" style="justify-content:flex-end"><button class="btn" id="closeData">关闭</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DEFAULT_DATA = [
+  {
+    "name": "折桠",
+    "tier": "1阶",
+    "covenants": [
+      "乌萨斯",
+      "不屈"
+    ],
+    "trait": "进入休整期时,转化2/4层[乌萨斯]临时层数为固定层数"
+  },
+  {
+    "name": "艾丝黛尔",
+    "tier": "1阶",
+    "covenants": [
+      "萨尔贡",
+      "独行"
+    ],
+    "trait": "战斗中,每次开启技能时使已激活的[萨尔贡]层数+1/2(每回合至多叠加2/4层)"
+  },
+  {
+    "name": "幽灵鲨",
+    "tier": "1阶",
+    "covenants": [
+      "阿戈尔"
+    ],
+    "trait": "战斗中,部署时使已激活的[阿戈尔]层数+1/2(每回合至多叠加1/2层)"
+  },
+  {
+    "name": "野鬃",
+    "tier": "1阶",
+    "covenants": [
+      "卡西米尔",
+      "助力"
+    ],
+    "trait": "战斗中,部署时使已激活的[卡西米尔]层数+1/2(每回合至多叠加2/4层)"
+  },
+  {
+    "name": "慕斯",
+    "tier": "1阶",
+    "covenants": [
+      "维多利亚"
+    ],
+    "trait": "休整期结束时,使已激活的[维多利亚]层数+1/2"
+  },
+  {
+    "name": "角峰",
+    "tier": "1阶",
+    "covenants": [
+      "谢拉格",
+      "坚守"
+    ],
+    "trait": "战斗中,对每名敌人首次造成伤害时使目标陷入2/4秒寒冷"
+  },
+  {
+    "name": "灰喉",
+    "tier": "1阶",
+    "covenants": [
+      "精准"
+    ],
+    "trait": "获得时,[精准]层数+2/4"
+  },
+  {
+    "name": "深靛",
+    "tier": "1阶",
+    "covenants": [
+      "伊比利亚"
+    ],
+    "trait": "休整期结束时,使已激活的[伊比利亚]层数+2/4"
+  },
+  {
+    "name": "卡达",
+    "tier": "1阶",
+    "covenants": [
+      "奥术"
+    ],
+    "trait": "休整期结束时,使已激活的[奥术]层数+1/2"
+  },
+  {
+    "name": "摆渡人",
+    "tier": "1阶",
+    "covenants": [
+      "坚守",
+      "不屈"
+    ],
+    "trait": "获得时,[坚守][不屈]层数+1/2"
+  },
+  {
+    "name": "夏栎",
+    "tier": "1阶",
+    "covenants": [
+      "助力"
+    ],
+    "trait": "休整期结束时,使当前已激活且层数最多的盟约层数+1/2(此干员在整备区也生效)"
+  },
+  {
+    "name": "杰克",
+    "tier": "1阶",
+    "covenants": [
+      "突袭"
+    ],
+    "trait": "战斗中,造成的伤害变为弱点伤害(根据敌人的防御力与法术抗性变换伤害类型)"
+  },
+  {
+    "name": "霜叶",
+    "tier": "1阶",
+    "covenants": [
+      "灵巧"
+    ],
+    "trait": "获得时,[灵巧]层数+2/4"
+  },
+  {
+    "name": "拜松",
+    "tier": "1阶",
+    "covenants": [
+      "炎"
+    ],
+    "trait": "获得时,[炎]层数+2/4"
+  },
+  {
+    "name": "褐果",
+    "tier": "1阶",
+    "covenants": [
+      "聚合"
+    ],
+    "trait": "获得时,[聚合]层数+2/4"
+  },
+  {
+    "name": "烈夏",
+    "tier": "1阶",
+    "covenants": [
+      "乌萨斯"
+    ],
+    "trait": "战斗开始时,使已激活的[乌萨斯]临时层数+4/8"
+  },
+  {
+    "name": "陨星",
+    "tier": "1阶",
+    "covenants": [
+      "迅捷"
+    ],
+    "trait": "战斗中,每次开启技能时使已激活的[迅捷]层数+1/2(每回合至多叠加2/4层)"
+  },
+  {
+    "name": "拉普兰德",
+    "tier": "1阶",
+    "covenants": [
+      "叙拉古"
+    ],
+    "trait": "获得时,[叙拉古]层数+2/4"
+  },
+  {
+    "name": "地灵",
+    "tier": "1阶",
+    "covenants": [
+      "莱塔尼亚",
+      "独行"
+    ],
+    "trait": "战斗中,攻击范围内每有一名敌人被击倒使已激活的[莱塔尼亚]层数+1/2(每回合至多叠加1/2层)"
+  },
+  {
+    "name": "折光",
+    "tier": "2阶",
+    "covenants": [
+      "莱塔尼亚"
+    ],
+    "trait": "休整期结束时,使已激活的[莱塔尼亚]层数+4/8"
+  },
+  {
+    "name": "蓝毒",
+    "tier": "2阶",
+    "covenants": [
+      "伊比利亚"
+    ],
+    "trait": "战斗中,[伊比利亚]每叠加2/1层，本干员攻击力+1%"
+  },
+  {
+    "name": "泡泡",
+    "tier": "2阶",
+    "covenants": [
+      "萨尔贡",
+      "坚守"
+    ],
+    "trait": "战斗中,每次开启技能时使已激活的[萨尔贡][坚守]层数+2/4(每回合至多叠加4/8层)"
+  },
+  {
+    "name": "莎草",
+    "tier": "2阶",
+    "covenants": [
+      "萨尔贡",
+      "聚合"
+    ],
+    "trait": "战斗中,每次开启技能时使身前一格干员回复2/4点技力"
+  },
+  {
+    "name": "雪猎",
+    "tier": "2阶",
+    "covenants": [
+      "谢拉格",
+      "精准"
+    ],
+    "trait": "获得时,[谢拉格][精准]层数+4/8"
+  },
+  {
+    "name": "砾",
+    "tier": "2阶",
+    "covenants": [
+      "卡西米尔",
+      "不屈"
+    ],
+    "trait": "战斗中,部署时使已激活的[卡西米尔][不屈]层数+2/4(每场战斗至多叠加12/24层)"
+  },
+  {
+    "name": "复奏",
+    "tier": "2阶",
+    "covenants": [
+      "莱塔尼亚",
+      "叙拉古",
+      "奇迹"
+    ],
+    "trait": "刷新时,若为本回合首次主动刷新，使已激活的[莱塔尼亚][叙拉古]层数+2/4(此干员在整备区也生效)"
+  },
+  {
+    "name": "奥斯塔",
+    "tier": "2阶",
+    "covenants": [
+      "叙拉古"
+    ],
+    "trait": "获得时,获得1/2次免费刷新"
+  },
+  {
+    "name": "Miss.Christine",
+    "tier": "2阶",
+    "covenants": [
+      "维多利亚",
+      "奥术"
+    ],
+    "trait": "休整期结束时,使已激活的[维多利亚][奥术]层数+3/6"
+  },
+  {
+    "name": "哈洛德",
+    "tier": "2阶",
+    "covenants": [
+      "维多利亚",
+      "谢拉格"
+    ],
+    "trait": "战斗中,[维多利亚][谢拉格]每叠加5层，本干员攻击力+1/2%"
+  },
+  {
+    "name": "云迹",
+    "tier": "2阶",
+    "covenants": [
+      "灵巧",
+      "奇迹"
+    ],
+    "trait": "战斗中,每次开启技能时使自身已激活的盟约层数+3/6(每回合至多叠加6/12层)"
+  },
+  {
+    "name": "蛇屠箱",
+    "tier": "2阶",
+    "covenants": [
+      "坚守"
+    ],
+    "trait": "休整期结束时,使已激活的[坚守]层数+4/8"
+  },
+  {
+    "name": "波登可",
+    "tier": "2阶",
+    "covenants": [
+      "聚合",
+      "迅捷"
+    ],
+    "trait": "售出时,下回合额外获得1/2资金"
+  },
+  {
+    "name": "承曦格雷伊",
+    "tier": "2阶",
+    "covenants": [
+      "精准",
+      "灵巧"
+    ],
+    "trait": "获得时,获得1/2件精准狙击镜"
+  },
+  {
+    "name": "锡人",
+    "tier": "2阶",
+    "covenants": [
+      "投资人"
+    ],
+    "trait": "获得时,[投资人]层数+4/8"
+  },
+  {
+    "name": "宴",
+    "tier": "2阶",
+    "covenants": [
+      "不屈"
+    ],
+    "trait": "获得时,[不屈]层数+4/8"
+  },
+  {
+    "name": "渡桥",
+    "tier": "2阶",
+    "covenants": [
+      "远见"
+    ],
+    "trait": "休整期结束时,使自身及身前一格干员已激活的盟约层数+2/4"
+  },
+  {
+    "name": "矩",
+    "tier": "2阶",
+    "covenants": [
+      "炎"
+    ],
+    "trait": "获得时,获得等同于当前调度中心等级1/2倍的[炎]层数"
+  },
+  {
+    "name": "星极",
+    "tier": "2阶",
+    "covenants": [
+      "奇迹"
+    ],
+    "trait": "只需两名本干员即可合成精锐"
+  },
+  {
+    "name": "瑰盐",
+    "tier": "2阶",
+    "covenants": [
+      "伊比利亚",
+      "聚合"
+    ],
+    "trait": "战斗中,[伊比利亚]每叠加3层，本干员攻击力+1/2%"
+  },
+  {
+    "name": "真理",
+    "tier": "2阶",
+    "covenants": [
+      "乌萨斯"
+    ],
+    "trait": "购买价格为1"
+  },
+  {
+    "name": "铸铁",
+    "tier": "2阶",
+    "covenants": [
+      "突袭"
+    ],
+    "trait": "休整期结束时,使已激活的[突袭]层数+3/6"
+  },
+  {
+    "name": "星源",
+    "tier": "2阶",
+    "covenants": [
+      "助力"
+    ],
+    "trait": "休整期结束时,使当前已激活且层数最多的盟约层数+2/4(此干员在整备区也生效)"
+  },
+  {
+    "name": "安哲拉",
+    "tier": "2阶",
+    "covenants": [
+      "阿戈尔",
+      "助力"
+    ],
+    "trait": "战斗中,每击倒一名敌人或我方干员使已激活的[阿戈尔][助力]层数+3/6(每回合至多叠加9/18层)"
+  },
+  {
+    "name": "车尔尼",
+    "tier": "3阶",
+    "covenants": [
+      "莱塔尼亚",
+      "坚守"
+    ],
+    "trait": "获得时,获得1/2件“莱塔尼亚小鼓”"
+  },
+  {
+    "name": "卡涅利安",
+    "tier": "3阶",
+    "covenants": [
+      "莱塔尼亚",
+      "萨尔贡",
+      "迅捷"
+    ],
+    "trait": "获得时,获得1/2件“迅捷作战粮”"
+  },
+  {
+    "name": "乌啾",
+    "tier": "3阶",
+    "covenants": [
+      "乌萨斯",
+      "聚合"
+    ],
+    "trait": "进入休整期时,场上每有一名[乌萨斯]干员，转化1/2层[乌萨斯]临时层数为固定层数"
+  },
+  {
+    "name": "海沫",
+    "tier": "3阶",
+    "covenants": [
+      "伊比利亚",
+      "不屈"
+    ],
+    "trait": "休整期结束时,自身售出价格+1/2(自身售出价格至多为4/8)"
+  },
+  {
+    "name": "旅骨",
+    "tier": "3阶",
+    "covenants": [
+      "伊比利亚",
+      "精准"
+    ],
+    "trait": "休整期结束时,使自身及身前一格干员已激活的盟约叠加等同于其售出价格1/2倍的层数"
+  },
+  {
+    "name": "风絮",
+    "tier": "3阶",
+    "covenants": [
+      "炎",
+      "聚合"
+    ],
+    "trait": "休整期结束时,本回合每获得过一名干员，使已激活的[炎][聚合]层数+2/4(每回合至多叠加16/32层)"
+  },
+  {
+    "name": "极光",
+    "tier": "3阶",
+    "covenants": [
+      "谢拉格"
+    ],
+    "trait": "获得时,[谢拉格]层数+1(每次触发后升级，至多叠加12层)"
+  },
+  {
+    "name": "耶拉",
+    "tier": "3阶",
+    "covenants": [
+      "谢拉格",
+      "奇迹"
+    ],
+    "trait": "获得时,获得1/2件“谢拉格不融冰”"
+  },
+  {
+    "name": "初雪",
+    "tier": "3阶",
+    "covenants": [
+      "谢拉格",
+      "协防干员"
+    ],
+    "trait": "战斗中,攻击范围内每有一名敌人进入冻结使已激活的[谢拉格]层数+1/2(每回合至多叠加16/32层)"
+  },
+  {
+    "name": "深巡",
+    "tier": "3阶",
+    "covenants": [
+      "阿戈尔",
+      "坚守"
+    ],
+    "trait": "战斗中,部署时[阿戈尔]盟约每叠加20/10层，使自身及周围四格的干员攻击速度+1，持续30秒"
+  },
+  {
+    "name": "斯卡蒂",
+    "tier": "3阶",
+    "covenants": [
+      "阿戈尔",
+      "突袭"
+    ],
+    "trait": "战斗中,部署时使已激活的[阿戈尔]层数+4/8(每场战斗至多叠加8/16层)"
+  },
+  {
+    "name": "瑕光",
+    "tier": "3阶",
+    "covenants": [
+      "卡西米尔",
+      "突袭"
+    ],
+    "trait": "战斗中,部署时使自身已激活的盟约层数+3/6(每场战斗至多叠加9/18层)"
+  },
+  {
+    "name": "忍冬",
+    "tier": "3阶",
+    "covenants": [
+      "叙拉古",
+      "迅捷"
+    ],
+    "trait": "获得时,获得1次免费刷新(触发2次后升级，至多获得3次免费刷新)"
+  },
+  {
+    "name": "伺夜",
+    "tier": "3阶",
+    "covenants": [
+      "叙拉古",
+      "精准"
+    ],
+    "trait": "战斗中,造成的伤害变为弱点伤害(根据敌人的防御力与法术抗性变换伤害类型)；每击倒一名敌人使已激活的[叙拉古][精准]层数+2/4(每回合至多叠加8/16层)"
+  },
+  {
+    "name": "水灯心",
+    "tier": "3阶",
+    "covenants": [
+      "维多利亚",
+      "独行",
+      "灵巧"
+    ],
+    "trait": "战斗中,造成的伤害变为弱点伤害(根据敌人的防御力与法术抗性变换伤害类型)"
+  },
+  {
+    "name": "空弦",
+    "tier": "3阶",
+    "covenants": [
+      "精准",
+      "远见"
+    ],
+    "trait": "进入休整期时,使自身及身前一格干员已激活的盟约层数+3/6"
+  },
+  {
+    "name": "吉星",
+    "tier": "3阶",
+    "covenants": [
+      "奇迹"
+    ],
+    "trait": "售出时,进行一次I/V阶干员的免费特殊招募"
+  },
+  {
+    "name": "伊桑",
+    "tier": "3阶",
+    "covenants": [
+      "奥术",
+      "突袭"
+    ],
+    "trait": "售出时,随机获得一名当前人数最多盟约的干员(不高于当前调度中心等级；无法获得自身)"
+  },
+  {
+    "name": "罗比菈塔",
+    "tier": "3阶",
+    "covenants": [
+      "坚守",
+      "助力"
+    ],
+    "trait": "休整期结束时,同一行每有1名干员，使已激活的[坚守][助力]层数+2/4"
+  },
+  {
+    "name": "乌有",
+    "tier": "3阶",
+    "covenants": [
+      "炎"
+    ],
+    "trait": "获得时,获得1/2枚“盟约之币”"
+  },
+  {
+    "name": "历阵锐枪芬",
+    "tier": "3阶",
+    "covenants": [
+      "卡西米尔",
+      "远见"
+    ],
+    "trait": "战斗中,被击倒时召唤整备区的一名[卡西米尔]干员(优先选择最右侧)上场，并使整备区干员的当前再部署时间-30/60%"
+  },
+  {
+    "name": "凯瑟琳",
+    "tier": "3阶",
+    "covenants": [
+      "维多利亚",
+      "远见"
+    ],
+    "trait": "普通：获得时,获得一件维式重锤，小概率获得特殊维式重锤；精锐：获得时,获得一件特殊维式重锤，小概率获得终极维式重锤"
+  },
+  {
+    "name": "盟约·辅助干员(隐藏)",
+    "tier": "3阶",
+    "covenants": [
+      "调和"
+    ],
+    "trait": "战斗中,攻击力和生命上限+20/40%"
+  },
+  {
+    "name": "风丸",
+    "tier": "3阶",
+    "covenants": [
+      "不屈"
+    ],
+    "trait": "战斗中,自身被击倒或与傀儡发生替换时使已激活的[不屈]层数+2/4(每回合至多叠加10/20层)"
+  },
+  {
+    "name": "至简",
+    "tier": "3阶",
+    "covenants": [
+      "萨尔贡"
+    ],
+    "trait": "购买价格为1"
+  },
+  {
+    "name": "奥尔佳",
+    "tier": "3阶",
+    "covenants": [
+      "乌萨斯",
+      "灵巧"
+    ],
+    "trait": "获得时,获得1/2件乌萨斯呼吸器"
+  },
+  {
+    "name": "青枳",
+    "tier": "3阶",
+    "covenants": [
+      "坚守",
+      "迅捷"
+    ],
+    "trait": "进入休整期时,使自身及身后一格干员已激活的盟约层数+3/6"
+  },
+  {
+    "name": "黑键",
+    "tier": "4阶",
+    "covenants": [
+      "莱塔尼亚",
+      "精准"
+    ],
+    "trait": "战斗中,攻击范围内每有一名敌人被击倒使已激活的[莱塔尼亚][精准]层数+1/2(每回合至多叠加8/16层)"
+  },
+  {
+    "name": "艾雅法拉",
+    "tier": "4阶",
+    "covenants": [
+      "莱塔尼亚",
+      "奥术"
+    ],
+    "trait": "战斗中,[莱塔尼亚][奥术]每叠加2/1层，本干员技力自然回复速度+0.02/秒，攻击力+1%"
+  },
+  {
+    "name": "赫拉格",
+    "tier": "4阶",
+    "covenants": [
+      "乌萨斯",
+      "突袭"
+    ],
+    "trait": "战斗中,部署时使已激活的[乌萨斯][突袭]层数+4/8(每场战斗至多叠加12/24层)"
+  },
+  {
+    "name": "维伊",
+    "tier": "4阶",
+    "covenants": [
+      "乌萨斯",
+      "奥术"
+    ],
+    "trait": "战斗中,[乌萨斯]每叠加2/1层，本干员攻击速度+1"
+  },
+  {
+    "name": "温蒂",
+    "tier": "4阶",
+    "covenants": [
+      "伊比利亚",
+      "坚守"
+    ],
+    "trait": "售出价格为3/6"
+  },
+  {
+    "name": "流明",
+    "tier": "4阶",
+    "covenants": [
+      "伊比利亚",
+      "聚合"
+    ],
+    "trait": "战斗结束时,每有一名存活的我方干员，使已激活的[伊比利亚][聚合]层数+1/2"
+  },
+  {
+    "name": "余",
+    "tier": "4阶",
+    "covenants": [
+      "炎",
+      "坚守"
+    ],
+    "trait": "战斗中,周围八格每有一名敌人触发元素损伤爆发使自身已激活的盟约层数+1/2(每回合至多叠加8/16层)"
+  },
+  {
+    "name": "森蚺",
+    "tier": "4阶",
+    "covenants": [
+      "萨尔贡",
+      "不屈"
+    ],
+    "trait": "战斗中,部署时使已激活的[萨尔贡][不屈]盟约层数+4/8(每回合至多叠加12/24层)"
+  },
+  {
+    "name": "灵知",
+    "tier": "4阶",
+    "covenants": [
+      "谢拉格",
+      "迅捷"
+    ],
+    "trait": "获得时,获得1次特殊刷新，下次刷新至少出现1/2名谢拉格干员"
+  },
+  {
+    "name": "归溟幽灵鲨",
+    "tier": "4阶",
+    "covenants": [
+      "阿戈尔",
+      "不屈"
+    ],
+    "trait": "战斗中"
+  },
+  {
+    "name": "水月",
+    "tier": "4阶",
+    "covenants": [
+      "阿戈尔",
+      "灵巧"
+    ],
+    "trait": "战斗中,自身被击倒或与替身发生替换时使周围八格的[阿戈尔]干员回复5/10点技力"
+  },
+  {
+    "name": "远牙",
+    "tier": "4阶",
+    "covenants": [
+      "卡西米尔",
+      "精准"
+    ],
+    "trait": "战斗中,攻击范围内每有一名敌人被击倒使攻击范围内及整备区中的干员再部署时间-3/6秒"
+  },
+  {
+    "name": "玛恩纳",
+    "tier": "4阶",
+    "covenants": [
+      "卡西米尔"
+    ],
+    "trait": "战斗中,[卡西米尔]每叠加5层，本干员部署后100秒内基础攻击力+10/20、基础生命上限+50/100"
+  },
+  {
+    "name": "涤火杰西卡",
+    "tier": "4阶",
+    "covenants": [
+      "维多利亚",
+      "坚守"
+    ],
+    "trait": "休整期结束时,场上每有一名携带装备的干员，使已激活的[维多利亚][坚守]层数+2/4"
+  },
+  {
+    "name": "白铁",
+    "tier": "4阶",
+    "covenants": [
+      "维多利亚",
+      "助力"
+    ],
+    "trait": "进入休整期时,使自身携带的装备变为精锐版本"
+  },
+  {
+    "name": "斥罪",
+    "tier": "4阶",
+    "covenants": [
+      "叙拉古",
+      "不屈"
+    ],
+    "trait": "战斗中,[叙拉古][不屈]每叠加3层，本干员攻击力+1/2%"
+  },
+  {
+    "name": "W",
+    "tier": "4阶",
+    "covenants": [
+      "迅捷"
+    ],
+    "trait": "战斗中,[迅捷]每叠加3层，本干员攻击力+1/2%"
+  },
+  {
+    "name": "霍尔海雅",
+    "tier": "4阶",
+    "covenants": [
+      "奥术",
+      "精准"
+    ],
+    "trait": "战斗中,每次开启技能时使自身已激活的盟约层数+4/8(每场战斗至多叠加12/24层)"
+  },
+  {
+    "name": "山",
+    "tier": "4阶",
+    "covenants": [
+      "投资人"
+    ],
+    "trait": "战斗中,造成的伤害变为弱点伤害(根据敌人的防御力与法术抗性变换伤害类型)"
+  },
+  {
+    "name": "淬羽赫默",
+    "tier": "4阶",
+    "covenants": [
+      "助力"
+    ],
+    "trait": "休整期结束时,使整备区每名干员已激活的盟约层数+1/2"
+  },
+  {
+    "name": "赫德雷",
+    "tier": "4阶",
+    "covenants": [
+      "突袭"
+    ],
+    "trait": "战斗中,部署时使已激活的[突袭]层数+4/8(每回合至多叠加16/32层)"
+  },
+  {
+    "name": "夜莺",
+    "tier": "4阶",
+    "covenants": [
+      "聚合",
+      "协防干员"
+    ],
+    "trait": "战斗结束时,每有一名存活的我方干员，使自身已激活的盟约层数+1/2"
+  },
+  {
+    "name": "仇白",
+    "tier": "4阶",
+    "covenants": [
+      "炎",
+      "灵巧"
+    ],
+    "trait": "获得时,[炎][灵巧]层数+6/12"
+  },
+  {
+    "name": "异客",
+    "tier": "4阶",
+    "covenants": [
+      "萨尔贡",
+      "奥术"
+    ],
+    "trait": "进入休整期时,获得1/2件“盟约之币”或“萨尔贡浓茶”，有小概率发现“拟态物质”"
+  },
+  {
+    "name": "安洁莉娜",
+    "tier": "4阶",
+    "covenants": [
+      "叙拉古",
+      "奇迹"
+    ],
+    "trait": "休整期结束时,本回合每进行过1次刷新，使已激活的[叙拉古]层数+2/4(每回合至多叠加8/16层)，[奇迹]层数+1/2(每回合至多叠加4/8层)"
+  },
+  {
+    "name": "华法琳",
+    "tier": "4阶",
+    "covenants": [
+      "灵巧",
+      "聚合"
+    ],
+    "trait": "战斗开始时,使身前一格干员获得特质“开启技能时,使自身已激活的盟约层数+1/2(每回合至多叠加7/14层)”"
+  },
+  {
+    "name": "寒檀",
+    "tier": "4阶",
+    "covenants": [
+      "远见"
+    ],
+    "trait": "休整期结束时,休整期开始时,使已激活的[远见]层数+3/6"
+  },
+  {
+    "name": "纯烬艾雅法拉",
+    "tier": "5阶",
+    "covenants": [
+      "聚合",
+      "莱塔尼亚",
+      "远见"
+    ],
+    "trait": "战斗中,攻击范围内每有一名敌人被击倒使已激活的[莱塔尼亚][聚合]层数+2/4(每场战斗至多叠加20/40层)"
+  },
+  {
+    "name": "怒潮凛冬",
+    "tier": "5阶",
+    "covenants": [
+      "乌萨斯",
+      "奇迹"
+    ],
+    "trait": "战斗中,[乌萨斯][奇迹]每叠加10层，本干员技力自然回复速度+0.1/0.2/秒，攻击力+1/2%"
+  },
+  {
+    "name": "艾丽妮",
+    "tier": "5阶",
+    "covenants": [
+      "伊比利亚"
+    ],
+    "trait": "战斗中,周围12格每有一名敌人被击倒自身回复3/6点技力"
+  },
+  {
+    "name": "棘刺",
+    "tier": "5阶",
+    "covenants": [
+      "伊比利亚",
+      "奥术"
+    ],
+    "trait": "休整期结束时,使已激活的[伊比利亚]叠加等同于场上所有干员售出价格1/2倍的层数(每回合至多叠加12/24层)"
+  },
+  {
+    "name": "黍",
+    "tier": "5阶",
+    "covenants": [
+      "炎",
+      "远见"
+    ],
+    "trait": "获得时,[炎]层数+8/16，[远见]层数+4/8"
+  },
+  {
+    "name": "佩佩",
+    "tier": "5阶",
+    "covenants": [
+      "萨尔贡",
+      "灵巧"
+    ],
+    "trait": "战斗中,周围八格每有一名敌人或干员进入沉睡或眩晕时使自身及身后一格干员已激活的盟约层数+1/2(每回合至多叠加9/18层)"
+  },
+  {
+    "name": "圣聆初雪",
+    "tier": "5阶",
+    "covenants": [
+      "谢拉格",
+      "奥术"
+    ],
+    "trait": "战斗中,攻击范围内每有一名敌人陷入冻结自身回复1/2点技力，并使已激活的[谢拉格]层数+1/2(每回合至多叠加24/48层)"
+  },
+  {
+    "name": "凛御银灰",
+    "tier": "5阶",
+    "covenants": [
+      "谢拉格",
+      "灵巧",
+      "投资人"
+    ],
+    "trait": "战斗中,身前一格[谢拉格][灵巧]干员每场战斗的叠层上限+75/150%"
+  },
+  {
+    "name": "歌蕾蒂娅",
+    "tier": "5阶",
+    "covenants": [
+      "阿戈尔"
+    ],
+    "trait": "普通：进入休整期时,若同一行有3名干员，获得1个幽灵鲨、安哲拉、深巡或斯卡蒂；精锐：进入休整期时,获得1个幽灵鲨、安哲拉、深巡或斯卡蒂"
+  },
+  {
+    "name": "乌尔比安",
+    "tier": "5阶",
+    "covenants": [
+      "阿戈尔"
+    ],
+    "trait": "战斗中,部署时[阿戈尔]盟约每叠加20/10层，使自身及周围四格的干员攻击力+1%，持续30秒"
+  },
+  {
+    "name": "薇薇安娜",
+    "tier": "5阶",
+    "covenants": [
+      "莱塔尼亚",
+      "卡西米尔",
+      "奥术"
+    ],
+    "trait": "战斗中,场上其他与自身拥有相同盟约的干员在本回合战斗期的叠层上限+7/14"
+  },
+  {
+    "name": "铃兰",
+    "tier": "5阶",
+    "covenants": [
+      "叙拉古"
+    ],
+    "trait": "进入休整期时,触发身前1/2格的其他干员的“获得时”类效果"
+  },
+  {
+    "name": "贝洛内",
+    "tier": "5阶",
+    "covenants": [
+      "叙拉古",
+      "突袭"
+    ],
+    "trait": "战斗中,[叙拉古][突袭]每叠加3层，本干员攻击力+1/2%"
+  },
+  {
+    "name": "维娜·维多利亚",
+    "tier": "5阶",
+    "covenants": [
+      "维多利亚",
+      "奇迹"
+    ],
+    "trait": "休整期结束时,场上每有一名不同阶的[维多利亚]干员，使已激活的[维多利亚][奇迹]层数+2/4"
+  },
+  {
+    "name": "迷迭香",
+    "tier": "5阶",
+    "covenants": [
+      "精准",
+      "助力"
+    ],
+    "trait": "休整期结束时,使已激活的[精准][助力]层数+10/20"
+  },
+  {
+    "name": "隐德来希",
+    "tier": "5阶",
+    "covenants": [
+      "灵巧",
+      "不屈"
+    ],
+    "trait": "战斗中,[灵巧][不屈]每叠加3层，本干员攻击力+1/2%"
+  },
+  {
+    "name": "塞雷娅",
+    "tier": "5阶",
+    "covenants": [
+      "坚守",
+      "协防干员"
+    ],
+    "trait": "身前一格干员若为“休整期结束时”特质，本干员的特质与其相同"
+  },
+  {
+    "name": "溯光星源",
+    "tier": "5阶",
+    "covenants": [
+      "奥术"
+    ],
+    "trait": "休整期结束时,本回合每消耗3资金，使已激活的[奥术]层数+2/4(每回合至多叠加18/36层)"
+  },
+  {
+    "name": "老鲤",
+    "tier": "5阶",
+    "covenants": [
+      "投资人",
+      "炎"
+    ],
+    "trait": "战斗中,[炎][投资人]每叠加3层，本干员攻击力+1/2%"
+  },
+  {
+    "name": "Mon3tr",
+    "tier": "5阶",
+    "covenants": [
+      "协防干员"
+    ],
+    "trait": "战斗中,周围八格干员每场战斗的叠层上限+30/60%"
+  },
+  {
+    "name": "可露希尔",
+    "tier": "5阶",
+    "covenants": [
+      "投资人"
+    ],
+    "trait": "休整期结束时,本回合每获得过一名干员，使已激活的[投资人]层数+2/4(每回合至多叠加16/32层)"
+  },
+  {
+    "name": "“暴躁铁皮”(隐藏)",
+    "tier": "5阶",
+    "covenants": [
+      "协防干员"
+    ],
+    "trait": "战斗中,攻击力和生命上限+60/120%"
+  },
+  {
+    "name": "鸿雪",
+    "tier": "5阶",
+    "covenants": [
+      "萨尔贡",
+      "精准"
+    ],
+    "trait": "战斗中,每次开启技能时使已激活的[萨尔贡][精准]层数+4/8(每回合至多叠加16/32层)"
+  },
+  {
+    "name": "焰尾",
+    "tier": "5阶",
+    "covenants": [
+      "卡西米尔",
+      "迅捷"
+    ],
+    "trait": "休整期结束时,整备区每有一名干员，使已激活的[卡西米尔][迅捷]层数+1/2"
+  },
+  {
+    "name": "冻河",
+    "tier": "5阶",
+    "covenants": [
+      "乌萨斯",
+      "迅捷"
+    ],
+    "trait": "战斗中,攻击范围内每有一名敌人被击倒使已激活的[乌萨斯][迅捷]层数+1/2(每场战斗至多叠加16/32层)"
+  },
+  {
+    "name": "阿米娅(医疗)",
+    "tier": "5阶",
+    "covenants": [
+      "奇迹"
+    ],
+    "trait": "战斗中,身前一格干员提升盟约层数时，每次提升的层数额外+1/2(不受叠层上限影响)"
+  },
+  {
+    "name": "引星棘刺",
+    "tier": "6阶",
+    "covenants": [
+      "伊比利亚",
+      "迅捷"
+    ],
+    "trait": "休整期结束时,使已激活的[伊比利亚][迅捷]层数+12/24"
+  },
+  {
+    "name": "烛煌",
+    "tier": "6阶",
+    "covenants": [
+      "炎",
+      "维多利亚",
+      "迅捷"
+    ],
+    "trait": "战斗中,攻击范围内每有一名敌人触发元素损伤爆发使已激活的[炎][维多利亚]层数+1/2(每回合至多叠加12/24层)"
+  },
+  {
+    "name": "浊心斯卡蒂",
+    "tier": "6阶",
+    "covenants": [
+      "阿戈尔",
+      "聚合"
+    ],
+    "trait": "战斗中,攻击范围内每有一名我方干员部署使已激活的[阿戈尔]层数+2/4(每场战斗至多叠加20/40层)"
+  },
+  {
+    "name": "克莱门莎",
+    "tier": "6阶",
+    "covenants": [
+      "阿戈尔"
+    ],
+    "trait": "战斗开始时,[阿戈尔]盟约每叠加20/10层，使场上所有敌人侵蚀损伤冷却恢复速度+1%"
+  },
+  {
+    "name": "耀骑士临光",
+    "tier": "6阶",
+    "covenants": [
+      "卡西米尔",
+      "突袭"
+    ],
+    "trait": "战斗中,被击倒时召唤整备区最右侧的[卡西米尔][突袭]干员上场，并使自身及被召唤干员已激活的盟约层数+6/12(每名干员每回合至多叠加12/24层)"
+  },
+  {
+    "name": "荒芜拉普兰德",
+    "tier": "6阶",
+    "covenants": [
+      "叙拉古"
+    ],
+    "trait": "普通：战斗中,每击倒一名敌人使已激活的[叙拉古]层数+2(每场战斗至多叠加20层)；(晋升为精锐状态时，使所有[叙拉古]干员获得此效果)；精锐：战斗中,所有[叙拉古]干员每击倒一名敌人使已激活的[叙拉古]层数+4(每场战斗至多叠加40层)"
+  },
+  {
+    "name": "酒神",
+    "tier": "6阶",
+    "covenants": [
+      "维多利亚"
+    ],
+    "trait": "进入休整期时,获得1/2件随机装备(不高于当前调度中心等级)"
+  },
+  {
+    "name": "逻各斯",
+    "tier": "6阶",
+    "covenants": [
+      "奥术",
+      "远见"
+    ],
+    "trait": "获得时,[奥术]层数+10/20，[远见]层数+5/10；战斗中,[奥术][远见]每叠加3层，本干员攻击速度+1/2"
+  },
+  {
+    "name": "真言",
+    "tier": "6阶",
+    "covenants": [
+      "萨尔贡"
+    ],
+    "trait": "战斗中,[萨尔贡]每叠加5层，本干员攻击力+1/2%"
+  },
+  {
+    "name": "妮芙",
+    "tier": "6阶",
+    "covenants": [
+      "迅捷",
+      "远见"
+    ],
+    "trait": "战斗中,攻击范围内每有一名敌人陷入恐惧使已激活的[迅捷]层数+4/8(每回合至多叠加20/40层)"
+  },
+  {
+    "name": "遥",
+    "tier": "6阶",
+    "covenants": [
+      "聚合",
+      "奇迹"
+    ],
+    "trait": "战斗中,攻击范围内每有一名敌人被击倒使已激活的[聚合][奇迹]层数+1/2(每回合至多叠加12/24层)"
+  },
+  {
+    "name": "魔王",
+    "tier": "6阶",
+    "covenants": [
+      "调和"
+    ],
+    "trait": "休整期结束时,使已激活的核心盟约层数+10/20"
+  },
+  {
+    "name": "史尔特尔",
+    "tier": "6阶",
+    "covenants": [
+      "突袭",
+      "不屈"
+    ],
+    "trait": "战斗中,每击倒一名敌人使已激活的[突袭][不屈]层数+4/8(每回合至多叠加16/32层)"
+  },
+  {
+    "name": "锏",
+    "tier": "6阶",
+    "covenants": [
+      "卡西米尔",
+      "谢拉格",
+      "莱塔尼亚"
+    ],
+    "trait": "战斗中,[卡西米尔][谢拉格][莱塔尼亚]每叠加6/3层，本干员技力自然回复速度+0.01/秒，生命上限+1%"
+  },
+  {
+    "name": "机械师",
+    "tier": "6阶",
+    "covenants": [
+      "协防干员",
+      "坚守"
+    ],
+    "trait": "普通：进入休整期时,若同一行至少有三名干员，获得一名当前人数最多盟约的干员；精锐：进入休整期时,获得一名当前人数最多盟约的干员"
+  },
+  {
+    "name": "塔露拉",
+    "tier": "6阶",
+    "covenants": [
+      "乌萨斯",
+      "奥术",
+      "协防干员"
+    ],
+    "trait": "战斗中,[乌萨斯]盟约获得强化：击倒单位时叠加的临时层数提升至4/6层；在场6名不同[乌萨斯]干员时，提升至6/8层"
+  },
+  {
+    "name": "夕",
+    "tier": "6阶",
+    "covenants": [
+      "炎",
+      "奥术"
+    ],
+    "trait": "休整期结束时,本回合每获得过一名干员，使已激活的[炎][奥术]层数+2/4(每回合至多叠加24/48层)"
+  },
+  {
+    "name": "蕾缪安",
+    "tier": "6阶",
+    "covenants": [
+      "精准"
+    ],
+    "trait": "战斗中,[精准]每叠加4/2层，本干员技力自然回复速度+0.01/秒"
+  },
+  {
+    "name": "缪尔赛思",
+    "tier": "6阶",
+    "covenants": [
+      "协防干员"
+    ],
+    "trait": "获得时,获得1/2个“变形同构体”"
+  },
+  {
+    "name": "帕拉斯",
+    "tier": "6阶",
+    "covenants": [
+      "灵巧",
+      "助力"
+    ],
+    "trait": "休整期结束时,使自身以及身前一格干员已激活的盟约层数+9/18"
+  }
+];
+const PRTS={"covs":[{"name":"炎","type":"核心盟约","count":3,"effect":"【炎】干员攻击力{{color|#0098DC|+(23+0.9×层数)%}}<br><在场{{color|#0098DC|6}}名不同的【炎】干员>战斗开始时，【炎】干员{{修正lite|每次伤害附带相当于伤害|原文=每次攻击时造成攻击力|原因=6}}6%的随机元素损伤；全场敌人元素损伤恢复速度增加{{color|#0098DC|(40+0.3×层数)%}}<hr>\n※损伤恢复速度加速会影响凋亡损伤爆发与狂躁损伤爆发的触发频率，不会影响一次爆发的总伤害<\!--<br>※可随机的元素类型包括神经、侵蚀、灼燃、凋亡、狂躁，概率均等--\>","operators":["拜松","矩","风絮","乌有","余","仇白","黍","老鲤","烛煌","夕"]},{"name":"萨尔贡","type":"核心盟约","count":3,"effect":"【萨尔贡】干员开启技能时，所有【萨尔贡】干员攻击速度+12（至多{{color|#0098DC|+300}}），持续{{color|#0098DC|(5+0.22×层数)}}秒<br><在场{{color|#0098DC|6}}名不同的【萨尔贡】干员>【萨尔贡】干员每次开启技能时，在攻击范围内制造一个流沙地面。位于流沙地面上的敌人受到{{color|#0098DC|(20+0.025×层数)%}}的{{术语|ba.slowdown|迟钝}}效果，每5秒造成一次{{color|#0098DC|(5000+25×层数)}}点法术伤害并束缚1秒；【萨尔贡】干员技能持续期间，攻击范围内的流沙地面使敌人的{{术语|ba.slowdown|迟钝}}效果变为2倍，每秒受到{{color|#0098DC|(800+4×层数)}}点法术伤害<hr>\n※施加的迟钝效果与[[可露希尔]]的迟钝效果间取最高<br>※产生的伤害为无来源的环境法术伤害","operators":["艾丝黛尔","泡泡","莎草","卡涅利安","至简","森蚺","异客","佩佩","鸿雪","真言"]},{"name":"维多利亚","type":"核心盟约","count":3,"effect":"{{color|#0098DC|携带装备}}的【维多利亚】干员伤害提升至{{color|#0098DC|(125+0.8×层数)%}}<br><每叠加{{color|#0098DC|25}}层>获得一件带有随机特殊效果的维式重锤<br><在场{{color|#0098DC|6}}名不同【维多利亚】干员>【维多利亚】干员每携带1件装备攻击力{{color|#0098DC|+40%}}，携带进阶装备改为{{color|#0098DC|+80%}}","operators":["慕斯","Miss.Christine","哈洛德","水灯心","凯瑟琳","涤火杰西卡","白铁","维娜·维多利亚","烛煌","酒神"]},{"name":"谢拉格","type":"核心盟约","count":3,"effect":"【谢拉格】干员伤害提升至{{color|#0098DC|125%}}，对寒冷和冻结敌人额外提升至{{color|#0098DC|(135+1×层数)%}}<br><每叠加{{color|#0098DC|100}}层>获得一件谢拉格不融冰<br><在场{{color|#0098DC|6}}名不同的【谢拉格】干员>战斗开始时召唤可自主行动的雪山巨人，其攻击力和生命值随谢拉格层数提升而提升。雪山巨人将在巨人和雪山形态转换，雪山形态可以阻挡敌人并造成溅射伤害，雪山形态攻击被冻结的敌人时造成高额法术伤害并解除目标的冻结状态；巨人形态可以移动并对敌人造成远程溅射伤害<hr>\n※有关雪山巨人的详细信息，参见[[“不眠雪山”]]","operators":["角峰","雪猎","哈洛德","极光","耶拉","初雪","灵知","圣聆初雪","凛御银灰","锏"]},{"name":"阿戈尔","type":"核心盟约","count":3,"effect":"【阿戈尔】干员生命值{{color|#0098DC|+(35+1×层数)%}}<br>战斗开始时【阿戈尔】干员依次吞噬身前一格干员造成{{color|#FF6237|5000}}点物理伤害并获得其{{color|#0098DC|基础攻击力}}和{{color|#0098DC|阻挡数}}，并叠加等于被吞噬者等阶的盟约层数{{color|#727272|（【阿戈尔】之间优先对更靠左和靠上的干员发起吞噬）}}<br><在场{{color|#0098DC|6}}名不同【阿戈尔】干员>前3名【阿戈尔】干员首次被击倒时{{color|#0098DC|立刻复活}}<hr>\n※从最先部署（更靠左和靠上的）的【阿戈尔】干员开始，其对其“身前一格干员”与“有自身标记的【阿戈尔】干员的身前一格干员”付与自身标记（不会向“自身”/“自身已付与过标记的单位”/“已将标记付与自身的单位”<\!--原理未知--\>付与自身标记）；该付与来源获得所有标记单位的基础攻击力（最终加算）和阻挡数。所有【阿戈尔】干员完成标记后，每个标记令目标受到一次5000点物理流失的【吞噬】效果；每个被【吞噬】的目标仅1次叠加等同于自身等阶的【阿戈尔】盟约层数（下回合刷新次数）<br>※标记按付与顺序触发【吞噬】效果，目标首次被击倒后解除自身被付与但还未触发的【吞噬】效果<br>※【吞噬】产生的伤害为物理{{特殊机制|流失}}，伤害来源为被付与目标自身；单位被【吞噬】击杀时，击杀来源始终为对应标记的付与来源<br>※“复活”的实现方式为：受益者因{{术语|ba.addash|移动}}之外的原因退场时下次部署的再部署时间和费用归零","operators":["幽灵鲨","安哲拉","深巡","斯卡蒂","归溟幽灵鲨","水月","歌蕾蒂娅","乌尔比安","浊心斯卡蒂","克莱门莎"]},{"name":"叙拉古","type":"核心盟约","count":3,"effect":"【叙拉古】干员部署后攻击速度{{color|#0098DC|+(25+0.8×层数)}}，持续{{color|#0098DC|(32+0.4×层数)}}秒<br><在场{{color|#0098DC|6}}名不同的【叙拉古】干员>每次攻击时有30%概率为敌人随机附加一个异常状态{{color|gray|（存在0.2秒冷却）}}，持续{{color|#0098DC|(1+0.0018×层数)}}秒；敌人存在2种或以上异常状态时，每秒对自身及周围一定范围内的敌人造成{{color|#0098DC|(800+10×层数)}}点真实伤害<hr>\n※随机异常的实现方式为，每次干员普通攻击/阻挡攻击成功造成伤害后随机施加以下效果之一：X秒的{{异常效果|晕眩}}、X秒的{{异常效果|寒冷}}、X秒的{{异常效果|恐惧}}、X秒的{{特殊机制|源向诱导}}、X秒的{{特殊机制|可抵抗缚地}}、1层{{术语|ba.palsy|麻痹}}（持续时间无限）<br>※激活6人效果后，将每秒检测每个敌方单位是否持有{{异常效果|晕眩}}、{{异常效果|寒冷}}、{{异常效果|恐惧}}、{{异常效果|诱导}}、{{异常效果|麻痹}}、{{异常效果|缚地}}中的任意两种（持有{{异常效果|冻结}}的单位也会被视为持有{{异常效果|寒冷}}），若符合条件，对半径1.1（中点判定）内的所有可选敌方单位造成无来源的真实溅射伤害。","operators":["拉普兰德","复奏","奥斯塔","忍冬","伺夜","斥罪","安洁莉娜","铃兰","贝洛内","荒芜拉普兰德"]},{"name":"卡西米尔","type":"核心盟约","count":3,"effect":"每次有干员部署时【卡西米尔】干员攻击力+20%（至多{{color|#0098DC|+(50+1×层数)%}}），持续至战斗结束<br><在场{{color|#0098DC|6}}名不同的【卡西米尔】干员>【卡西米尔】地面干员被击倒时离场并召唤整备区最右侧【卡西米尔】干员加入战斗（不改变当前盟约的激活状态）；【卡西米尔】干员开启技能或部署后30秒内攻击时附带攻击力{{color|#0098DC|65%}}的真实伤害<hr>\n※附加伤害无法触发盟约的附伤效果，其产生的伤害也为真实附加伤害。","operators":["野鬃","砾","瑕光","历阵锐枪芬","远牙","玛恩纳","薇薇安娜","焰尾","耀骑士临光","锏"]},{"name":"乌萨斯","type":"核心盟约","count":3,"effect":"【乌萨斯】干员攻击力{{color|#0098DC|+(35+0.75×层数)%}}，生命值{{color|#0098DC|+(10+0.3×层数)%}}，【乌萨斯】干员击倒其他单位时为【乌萨斯】叠加2层临时层数<br><在场{{color|#0098DC|6}}名不同的【乌萨斯】干员>【乌萨斯】干员受到伤害的{{color|#0098DC|(15+0.05×层数)%}}转化为10秒的生命流失，当伤害来源被击倒时不再流失生命；阻挡敌人期间，敌人每秒受到相当于攻击力{{color|#0098DC|(50+0.25×层数)%}}的法术伤害；【乌萨斯】干员击倒其他单位时叠加的临时层数提升至4层","operators":["折桠","烈夏","真理","乌啾","奥尔佳","赫拉格","维伊","怒潮凛冬","冻河","塔露拉"]},{"name":"伊比利亚","type":"核心盟约","count":3,"effect":"【伊比利亚】干员或炼金单元每次造成伤害时，使目标每秒受到{{color|#0098DC|(11+0.06×层数)%}}攻击力（至多叠加10次）的持续法术伤害，持续10秒<br><在场{{color|#0098DC|6}}名不同的【伊比利亚】干员>【伊比利亚】干员或炼金单元造成伤害时附带的持续法术伤害提升至2倍，并使目标移动速度-4%（至多-80%），持续10秒；【伊比利亚】干员或炼金单元每次造成伤害时有20%概率弹射到周围一定范围内的敌人造成300%攻击力的法术伤害<hr>\n※盟约对“炼金单元的伤害”的判定为“无来源伤害，但可追溯到弹道、天赋、技能、攻击的来源是【伊比利亚】干员”{{popup|内容=举例来说，干员'''蓝毒'''天赋与攻击施加的神经毒素效果会造成'''无来源'''法术伤害，但可以追溯到“这次无来源伤害的Buff，由'''蓝毒'''的攻击施加”，因此视为'''蓝毒'''的“炼金单元的伤害”}}；因“炼金单元的伤害”触发的持续法术伤害/弹射效果视为由这个追溯所得的来源干员触发的盟约效果<br>※持续伤害效果在盟约干员在场期间产生的伤害实际为法术{{特殊机制|流失|流失}}{{popup|内容=因此不受无敌、脆弱、术法充盈、闪避、伤害减免等机制影响，但也无法被[[“碎铳之簧”]]的机制传导伤害给[[假想敌：铳]]，无法触发例如谢拉格不融冰、灼燃维式重锤等装备的特殊效果。}}；盟约干员离场后，正常造成法术持续伤害<\!--；不论如何，造成的伤害不触发受击回复--\><br>※溅射效果判定半径1.0（中点判定），造成预计算的法术持续伤害","operators":["深靛","蓝毒","瑰盐","海沫","旅骨","温蒂","流明","艾丽妮","棘刺","引星棘刺"]},{"name":"莱塔尼亚","type":"核心盟约","count":3,"effect":"【莱塔尼亚】干员和召唤物攻击力{{color|#0098DC|+(30+1×层数)%}}，场上敌人被击倒时在附近召唤“一个小节”（场上最多存在10个）<br><在场{{color|#0098DC|6}}名不同的【莱塔尼亚】干员>召唤“一个小节”时{{color|#0098DC|(30+0.1×层数)%概率}}改为召唤“一个乐部”，在场时使【莱塔尼亚】干员攻速+20；场上【莱塔尼亚】召唤物上限提升至20；场上我方干员被击倒时会额外召唤“一个小节”<hr>\n※文本所述的“召唤物”特指[[“一个小节”]]与[[“一个乐部”]]，有关两种召唤物的详细信息，请参见相应页面。","operators":["地灵","折光","复奏","车尔尼","卡涅利安","黑键","艾雅法拉","纯烬艾雅法拉","薇薇安娜","锏"]},{"name":"精准","type":"附加盟约","count":2,"effect":"【精准】干员攻击力{{color|#0098DC|+(10+1.2×层数)%}}<br><在场{{color|#0098DC|3}}名不同【精准】干员>生效范围变为【精准】干员和所有远程干员，且攻击无视{{color|#0098DC|30%}}防御力和法术抗性<hr>\n※“远程干员”指部署类型为'''远程位'''或'''全部位'''的干员。","operators":["灰喉","雪猎","承曦格雷伊","旅骨","伺夜","空弦","黑键","远牙","霍尔海雅","迷迭香","鸿雪","蕾缪安"]},{"name":"迅捷","type":"附加盟约","count":2,"effect":"【迅捷】干员技能结束时有{{color|#0098DC|(20+0.35×层数)%}}概率立刻回复{{color|#0098DC|12}}点技力<br><达到{{color|#0098DC|40}}层>所有干员技能结束时有等概率额外回复{{color|#0098DC|15}}点技力<hr>\n※产生的技力增加无视{{异常效果|阻回}}","operators":["陨星","波登可","卡涅利安","忍冬","青枳","灵知","W","焰尾","冻河","引星棘刺","烛煌","妮芙"]},{"name":"灵巧","type":"附加盟约","count":2,"effect":"【灵巧】干员及周围4格的干员攻击速度{{color|#0098DC|+(10+1×层数)}}<br><达到{{color|#0098DC|40}}层>生效范围变为【灵巧】干员周围8格","operators":["霜叶","云迹","承曦格雷伊","水灯心","奥尔佳","水月","仇白","华法琳","佩佩","凛御银灰","隐德来希","帕拉斯"]},{"name":"坚守","type":"附加盟约","count":2,"effect":"所有干员生命值{{color|#0098DC|+(25+1.2×层数)%}}<br><在场{{color|#0098DC|3}}名不同【坚守】干员>场上非【坚守】干员受到伤害时，所受伤害的{{color|#0098DC|40%}}由【坚守】干员平均承担；【坚守】干员受到伤害时，伤害来源受到{{color|#0098DC|(850+10×层数)}}点法术伤害{{color|#727272|（每0.2秒至多触发1次）}}和持续5秒的{{color|#0098DC|40%}}的脆弱效果<hr>\n※平均承担伤害的逻辑为：玩家的干员受到伤害时，对同玩家的所有【坚守】干员造成(当次伤害×40%/【坚守】干员数量)的无来源、无途径的真实伤害，随后将伤害降低至60%（场上不存在存活的【坚守】干员时，不会减少伤害）。<br>※反伤效果产生的伤害为无来源的法术普通伤害，后于脆弱产生。","operators":["角峰","摆渡人","泡泡","蛇屠箱","车尔尼","深巡","罗比菈塔","青枳","温蒂","余","涤火杰西卡","塞雷娅","机械师"]},{"name":"助力","type":"附加盟约","count":2,"effect":"所有干员防御力{{color|#0098DC|+(15+1.2×层数)%}}，再部署时间{{color|#0098DC|-30%}}<br>休整期结束时，使当前所有已激活的盟约层数{{color|#0098DC|+2}}<br><在场{{color|#0098DC|3}}名不同【助力】干员>改为层数{{color|#0098DC|+4}}<hr>\n※不同精锐状态的同名干员也可视作“不同干员”参与计算人数，但无法参与激活盟约。","operators":["野鬃","夏栎","星源","安哲拉","罗比菈塔","白铁","淬羽赫默","迷迭香","帕拉斯"]},{"name":"远见","type":"附加盟约","count":2,"effect":"<每叠加{{color|#0098DC|10}}层>获得一次{{color|#0098DC|2}}资金<br><首次到达{{color|#0098DC|80}}层>所有【远见】干员购买价格永久-1资金<br><首次到达{{color|#0098DC|150}}层>所有【远见】干员购买价格额外永久-1资金<br>整备区的【远见】干员也可用于激活盟约","operators":["渡桥","空弦","历阵锐枪芬","凯瑟琳","寒檀","纯烬艾雅法拉","黍","逻各斯","妮芙"]},{"name":"奇迹","type":"附加盟约","count":2,"effect":"刷新调度中心时，有{{color|#0098DC|(18+0.25×层数)%}}概率使下次刷新不消耗资金<br><首次到达{{color|#0098DC|100}}层>调度中心刷新时至少出现一名等同于当前调度中心等级的干员<br>整备区的【奇迹】干员也可用于激活盟约","operators":["复奏","云迹","星极","耶拉","吉星","安洁莉娜","怒潮凛冬","维娜·维多利亚","阿米娅","遥"]},{"name":"投资人","type":"附加盟约","count":3,"effect":"干员的“获得时”类特质每次触发2次<br><达到{{color|#0098DC|100}}层>“获得时”类特质每次触发3次<br>整备区的【投资人】干员也可用于激活盟约","operators":["锡人","山","凛御银灰","老鲤","可露希尔"]},{"name":"突袭","type":"附加盟约","count":2,"effect":"【突袭】干员10秒内未进行攻击或技能就绪时，若范围内没有敌人，则保留技力立即再部署至一名地面敌人周围，期间攻击力和生命值{{color|#0098DC|+(25+1×层数)%}}<br><达到{{color|#0098DC|50}}层>所有干员攻击速度{{color|#0098DC|+50}}","operators":["杰克","铸铁","斯卡蒂","瑕光","伊桑","赫拉格","赫德雷","贝洛内","耀骑士临光","史尔特尔"]},{"name":"不屈","type":"附加盟约","count":2,"effect":"{{color|#0098DC|地面干员}}被击倒时，有{{color|#0098DC|(18+0.4×层数)%}}概率立刻重新部署<br><在场{{color|#0098DC|3}}名不同【不屈】干员>{{color|#0098DC|地面干员}}被击倒时使场上所有干员技力{{color|#0098DC|+5}}","operators":["折桠","摆渡人","砾","宴","海沫","风丸","森蚺","归溟幽灵鲨","斥罪","隐德来希","史尔特尔"]},{"name":"调和","type":"附加盟约","count":1,"effect":"激活时可以使场上核心盟约的{{color|#0098DC|激活人数+1}}，{{修正lite|战斗中|原因=7}}【调和】干员{{color|#0098DC|享受}}已激活的核心盟约的效果","operators":["盟约·辅助干员","魔王"]},{"name":"协防干员","type":"附加盟约","count":2,"effect":"所有干员受到的物理和法术伤害{{color|#0098DC|-20%}}；【协防干员】伤害提升至{{color|#0098DC|120%}}，精锐【协防干员】造成伤害提升至{{color|#0098DC|140%}}","operators":["初雪","夜莺","塞雷娅","Mon3tr","“暴躁铁皮”","机械师","塔露拉","缪尔赛思"]},{"name":"独行","type":"附加盟约","count":1,"effect":"<在场{{color|#0098DC|1}}名【独行】干员>【独行】干员攻击力和生命值{{color|#0098DC|+60%}}，初始技力{{color|#0098DC|+15}}{{color|#727272|（在场{{修正lite|不同名的|原文=2名及以上|原因=6}}【独行】干员时失效）}}","operators":["艾丝黛尔","地灵","水灯心"]},{"name":"绝技","type":"附加盟约","count":2,"effect":"<在场{{color|#0098DC|2}}名精锐状态的干员>精锐状态的干员攻击力{{color|#0098DC|+30%}}<br><在场{{color|#0098DC|5}}名精锐状态的干员>精锐状态的干员技力消耗{{color|#0098DC|-30%}}<br>{{color|#727272|（所有干员的精锐状态均可激活盟约）}}<hr>\n※此盟约可由复数同名干员参与激活。<br>※技力消耗降低后向上取整（始终不会令消耗低于1）。","operators":[]},{"name":"聚合","type":"附加盟约","count":2,"effect":"【聚合】干员攻击范围内的我方单位每秒回复攻击力{{color|#0098DC|(16+0.12×层数)%}}的生命值和攻击力{{color|#0098DC|(8+0.06×层数)%}}的元素损伤<br><在场{{color|#0098DC|3}}名【聚合】干员>【聚合】干员攻击范围内的所有干员获得{{color|#0098DC|(15+0.08×层数)%}}的庇护<hr>\n※缓慢恢复的效果可叠加；【聚合】干员离场后不会继续生效。","operators":["褐果","莎草","波登可","瑰盐","乌啾","风絮","流明","夜莺","华法琳","纯烬艾雅法拉","浊心斯卡蒂","遥"]},{"name":"奥术","type":"附加盟约","count":2,"effect":"【奥术】干员造成伤害时额外附加一次{{color|#0098DC|(20+0.4×层数)%}}攻击力的法术伤害<br><在场{{color|#0098DC|3}}名不同【奥术】干员>场上所有敌人每次受到伤害时法术抗性-1（至多{{color|#0098DC|(-30-0.05×层数)}}）；【奥术】干员攻击范围内的敌人{{术语|ba.invisible|隐匿}}效果失效<hr>\n※附加伤害无法触发盟约的附伤效果，其产生的伤害也为法术附加伤害。<br>※元素伤害无法触发法术抗性降低效果。","operators":["卡达","Miss.Christine","伊桑","艾雅法拉","维伊","霍尔海雅","异客","棘刺","圣聆初雪","薇薇安娜","溯光星源","逻各斯","塔露拉","夕"]}],"leaderNames":["假想敌：胄","假想敌：铳","假想敌：管","盐风主教昆图斯","阿利斯泰尔，帝国余晖","“萨米的意志”","假想敌：械","假想敌：茧","假想敌：鳍","矩兽"],"leaderSims":[{"std":{"v":283680,"r":null},"hard":{"v":945600,"r":1641600},"despair":{"v":2364000,"r":4104000},"ultimate":{"v":3940000,"r":6840000}},{"std":{"v":162000,"r":null},"hard":{"v":540000,"r":1435200},"despair":{"v":1350000,"r":3588000},"ultimate":{"v":2250000,"r":5980000}},{"std":{"v":302400,"r":null},"hard":{"v":1008000,"r":1732800},"despair":{"v":2520000,"r":4332000},"ultimate":{"v":4200000,"r":7220000}},{"std":{"v":314640,"r":null},"hard":{"v":1048800,"r":null},"despair":{"v":2622000,"r":null},"ultimate":{"v":4370000,"r":null}},{"std":{"v":266400,"r":null},"hard":{"v":888000,"r":null},"despair":{"v":2220000,"r":null},"ultimate":{"v":3700000,"r":null}},{"std":{"v":290880,"r":null},"hard":{"v":969600,"r":null},"despair":{"v":2424000,"r":null},"ultimate":{"v":4040000,"r":null}},{"std":{"v":239400,"r":null},"hard":{"v":798000,"r":1254000},"despair":{"v":1995000,"r":3135000},"ultimate":{"v":3325000,"r":5225000}},{"std":{"v":298800,"r":null},"hard":{"v":996000,"r":1892400},"despair":{"v":2490000,"r":4731000},"ultimate":{"v":4150000,"r":7885000}},{"std":{"v":151200,"r":null},"hard":{"v":504000,"r":1482000},"despair":{"v":1260000,"r":3705000},"ultimate":{"v":2100000,"r":6175000}},{"std":{"v":140400,"r":null},"hard":{"v":468000,"r":null},"despair":{"v":1170000,"r":null},"ultimate":{"v":1950000,"r":null}}],"leaderRows":[{"mode":"极速模拟","hp":[[226944,null],[129600,null],[241920,null],[251712,null],[213120,null],[232704,null],[191520,null],[239040,null],[120960,null],[112320,null]]},{"mode":"规程等级1","hp":[[283680,null],[162000,null],[302400,null],[314640,null],[266400,null],[290880,null],[239400,null],[298800,null],[151200,null],[140400,null]]},{"mode":"规程等级2","hp":[[378240,null],[216000,null],[403200,null],[419520,null],[355200,null],[387840,null],[319200,null],[398400,null],[201600,null],[187200,null]]},{"mode":"规程等级3","hp":[[472800,null],[270000,null],[504000,null],[524400,null],[444000,null],[484800,null],[399000,null],[498000,null],[252000,null],[234000,null]]},{"mode":"规程等级4","hp":[[567360,null],[324000,null],[604800,null],[629280,null],[532800,null],[581760,null],[478800,null],[597600,null],[302400,null],[280800,null]]},{"mode":"规程等级5","hp":[[661920,1149120],[378000,1004640],[705600,1212960],[734160,null],[621600,null],[678720,null],[558600,877800],[697200,1324680],[352800,1037400],[327600,null]]},{"mode":"规程等级6","hp":[[756480,1313280],[432000,1148160],[806400,1386240],[839040,null],[710400,null],[775680,null],[638400,1003200],[796800,1513920],[403200,1185600],[374400,null]]},{"mode":"规程等级7","hp":[[851040,1477440],[486000,1291680],[907200,1559520],[943920,null],[799200,null],[872640,null],[718200,1128600],[896400,1703160],[453600,1333800],[421200,null]]},{"mode":"规程等级8","hp":[[945600,1641600],[540000,1435200],[1008000,1732800],[1048800,null],[888000,null],[969600,null],[798000,1254000],[996000,1892400],[504000,1482000],[468000,null]]},{"mode":"规程等级9","hp":[[1182000,2052000],[675000,1794000],[1260000,2166000],[1311000,null],[1110000,null],[1212000,null],[997500,1567500],[1245000,2365500],[630000,1852500],[585000,null]]},{"mode":"规程等级10","hp":[[1418400,2462400],[810000,2152800],[1512000,2599200],[1573200,null],[1332000,null],[1454400,null],[1197000,1881000],[1494000,2838600],[756000,2223000],[702000,null]]},{"mode":"规程等级11","hp":[[1654800,2872800],[945000,2511600],[1764000,3032400],[1835400,null],[1554000,null],[1696800,null],[1396500,2194500],[1743000,3311700],[882000,2593500],[819000,null]]},{"mode":"规程等级12","hp":[[1891200,3283200],[1080000,2870400],[2016000,3465600],[2097600,null],[1776000,null],[1939200,null],[1596000,2508000],[1992000,3784800],[1008000,2964000],[936000,null]]},{"mode":"规程等级13","hp":[[2127600,3693600],[1215000,3229200],[2268000,3898800],[2359800,null],[1998000,null],[2181600,null],[1795500,2821500],[2241000,4257900],[1134000,3334500],[1053000,null]]},{"mode":"规程等级14","hp":[[2364000,4104000],[1350000,3588000],[2520000,4332000],[2622000,null],[2220000,null],[2424000,null],[1995000,3135000],[2490000,4731000],[1260000,3705000],[1170000,null]]},{"mode":"规程等级15","hp":[[2626667,4560000],[1500000,3986667],[2800000,4813333],[2913333,null],[2466667,null],[2693333,null],[2216667,3483333],[2766667,5256667],[1400000,4116667],[1300000,null]]},{"mode":"规程等级16","hp":[[2889333,5016000],[1650000,4385333],[3080000,5294667],[3204667,null],[2713333,null],[2962667,null],[2438333,3831667],[3043333,5782333],[1540000,4528333],[1430000,null]]},{"mode":"规程等级17","hp":[[3152000,5472000],[1800000,4784000],[3360000,5776000],[3496000,null],[2960000,null],[3232000,null],[2660000,4180000],[3320000,6308000],[1680000,4940000],[1560000,null]]},{"mode":"规程等级18","hp":[[3414667,5928000],[1950000,5182667],[3640000,6257333],[3787333,null],[3206667,null],[3501333,null],[2881667,4528333],[3596667,6833667],[1820000,5351667],[1690000,null]]},{"mode":"规程等级19","hp":[[3677333,6384000],[2100000,5581333],[3920000,6738667],[4078667,null],[3453333,null],[3770667,null],[3103333,4876667],[3873333,7359333],[1960000,5763333],[1820000,null]]},{"mode":"规程等级20","hp":[[3940000,6840000],[2250000,5980000],[4200000,7220000],[4370000,null],[3700000,null],[4040000,null],[3325000,5225000],[4150000,7885000],[2100000,6175000],[1950000,null]]}],"trainGroups":[{"name":"特异","desc":"此类敌人拥有优秀的造成伤害和承受伤害能力","enemies":["猎狗pro","重装五十夫长","萨卡兹大剑手","萨卡兹大剑组长","宿主士兵","粉碎攻坚手","粉碎攻坚组长","步兵","宿主重装士兵","萨卡兹刀兵","萨卡兹穿刺手","普通囚犯","老练囚犯","拳师囚犯","强壮囚犯","重犯","传奇重犯","莱茵生命防卫科高级成员","Dor-1号失败品","Dor-α号失败品","Dor-β号复制体","测试用动力装甲","萨卡兹悖谬暴虐兵长","军用猎狗","高级军用猎狗","弧光锋卫","弧光镜卫","弧光镜卫长","访问团新兵","访问团老兵","访问团持盾者","重装侦察兵","萨卡兹枯朽辟路前锋","渎罪奇美拉","集团军中坚盾卫"]},{"name":"飞行","desc":"此类敌人包含大量空中单位","enemies":["妖怪","妖怪MKII","威龙","御4","法术大师A1","法术大师A2","寒霜","帝国炮火先兆者","护障","护障·P","远眺","“萨科塔之翼”","“萨科塔之眼”","假想敌：黑云"]},{"name":"频次","desc":"此类敌人需要一定攻击次数击破","enemies":["磨砻","明鉴","俗心","雅气","身观","沉沙","深池逐火战士","深池逐火精锐战士","深池逐火护卫","假想敌：再生"]},{"name":"元素","desc":"此类敌人拥有造成元素损伤的能力","enemies":["底海滑动者","富营养的滑动者","潜水员","码头水手","码头水手长","控潮术师","领潮员","萨卡兹王庭军战士","萨卡兹王庭军精锐战士","萨卡兹王庭军精锐术师","灼热源石虫","炽焰源石虫","元核孽生者","卷心籽","灼藤","骨海漂流体","掠海漂移体","假想敌：淤困"]},{"name":"持续","desc":"此类敌人擅长造成持续性伤害","enemies":["深溟巢涌者","富营养的巢涌者","萨卡兹枯朽战士","萨卡兹枯朽战士组长","逐腐兽","疯狂的逐腐兽","萨卡兹枯朽战车","尖端萨卡兹枯朽战车","单核掠食者","异光体掠食者","集团军重型火炮","假想敌：蚀裂"]},{"name":"隐匿","desc":"此类敌人拥有隐匿","enemies":["潜伏者","隐形弩手","隐形弩手组长","宿主士兵","家族灭迹人","山海众头目","山海众秘使","访问团新兵","访问团强攻冠军","重弩突袭者","萨卡兹枯朽辟路前锋","业余竞演者","节日爵士乐手","架桥船工","扶桥老手","寻险水手","假想敌：骨刺","假想敌：影役"]},{"name":"折射","desc":"此类敌人拥有折射","enemies":["深池侦察犬","深池侦察兵","深池侦察队长","深池暗影术师","深池方阵战士","深池方阵指挥官","深池重甲卫士","深池重甲卫士队长","守墓石像","深池伙友卫队","深池伙友卫队精英","深池伙友影刃精英","假想敌：镜膜","假想敌：镜波","假想敌：镜眼"]},{"name":"致命","desc":"此类敌人在特定条件下造成高额伤害","enemies":["雪怪小队","冰爆源石虫·α","冰原卫法者","冰原御法者","寻路者狙击手","寻路者阵地破坏者","寻路者信使","狂暴凶豕兽","残党乐团圆号手","巫王乐团圆号手","残党乐团管乐家","巫王乐团管乐家","残党乐团鼓手","巫王乐团鼓手","访问团新兵","访问团老兵","“喷射罐”","“喷爆罐”","“投石机”","“榴弹炮”","速射轻弩手","速射劲弩手","重弩突袭者","无畏掷弹兵","战线推进者","马特奥的近卫","魂灵涡流","聚焦魂灵残迹","棱镜魂灵残迹","注能魂灵法骸","粹影魂灵法骸","神勇的帕拉杜利斯","假想敌：丛生"]},{"name":"复苏","desc":"此类敌人首次被击倒后会重生","enemies":["沸血骑士团精锐","锋盔骑士团学徒","“左手”泰特斯·白杨","变异沙地兽","变异沙地兽α","变异岩蛛","变异岩蛛α","变异巨岩蛛","变异巨岩蛛α","萨卡兹子裔战士","萨卡兹子裔战士组长","萨卡兹子裔工匠","萨卡兹子裔工匠组长","萨卡兹子裔补给车","萨卡兹子裔改装补给车","萨卡兹子裔链术师","萨卡兹子裔链术师组长","萨卡兹子裔集恨者","萨卡兹子裔集怒者","新生血裔","萨卡兹子裔轰击者","萨卡兹子裔毁击者","萨卡兹子裔责罚者","萨卡兹子裔惩戒者","萨卡兹骸骨卫士长","单核掠食者","异光体掠食者","诡核集养者","异光体集养者","蕴核饲育者","异光体饲育者","萨卡兹子裔寄生者"]}]};
+const LEADER_ABILITY={"“萨米的意志”":"·【冰凌】攻击时对整列的我方单位造成物理伤害<br>·【自然涌动】使一名我方单位{{术语|ba.stun|晕眩}}并持续受到法术伤害<br>·生命值低于一半时，受到的物理和法术伤害降低，【冰凌】和【自然涌动】额外选择一个目标<br>·战斗经过较长时间后，对全场我方单位造成法术伤害，并扣除30目标生命","假想敌：械":"·攻击命中时，在目标位置或周围可通行地块召唤<量变之械><br>·生命值低于50%时，召唤<冲击之械>；受到来自<冲击之械>方向的伤害降低<br>·【洪流攻势】选择场上阻挡数最高的我方单位，在其周围召唤<量变之械><br>{{color|#FF4F0B|隐秘核心}}<br>·在模拟中达成特定条件并进入隐秘核心回合时，<假想敌：械>将获得强化，攻击会在多个目标间跳跃，每次跳跃伤害降低；登场时召唤<冲击之械><br>·【威光冲击】使<冲击之械>向两侧飞出并在经过数个我方单位或到达最远处时砸下，造成大量物理伤害；两个<冲击之械>之间的我方单位攻击速度大幅降低；<冲击之械>受到伤害时缓慢反向移动，若撞击<假想敌：械>，则销毁场上所有<冲击之械><br>·【衰颓与复兴】销毁并重新召唤<冲击之械>","假想敌：管":"·在场时持续召唤【暗色的喟叹】形态<“余音”>；生命值低于一定比例时，召唤间隔缩短<br>·优先攻击【暗色的喟叹】形态<“余音”><br>·【裂管之奏】选择场上所有【暗色的喟叹】形态<“余音”>进行一次三连击，造成范围法术伤害和{{术语|ba.dt.apoptosis|凋亡损伤}}<br>{{color|#FF4F0B|隐秘核心}}<br>·在模拟中达成特定条件并进入隐秘核心回合时，<假想敌：弦>将与<假想敌：管>同时登场","假想敌：胄":"·随机选择目标发射射线造成法术伤害<br>·【灭顶之灾】选择攻击力最高的干员对其发射一枚<刺胄之弹>，<刺胄之弹>到达目标位置时爆炸使目标及周围8格单位{{术语|ba.stun|晕眩}}较长时间且每秒受到物理伤害；<刺胄之弹>飞行时对其造成数次攻击可将其击破<br>·生命值低于一定比例时，受到的物理与法术伤害降低，【灭顶之灾】额外发射<刺胄之弹><br>·【死亡集群】周期性召唤无人机单位<br>{{color|#FF4F0B|隐秘核心}}<br>·【旧日的剑与锤】在模拟中达成特定条件并进入隐秘核心回合时，<假想敌：胄>将获得<“斩胄之剑”>和<“破胄之锤”>以完全形态登场<br>·<“斩胄之剑”>和<“破胄之锤”>初始无敌；被击落时受到伤害以一定比例传递给<假想敌：胄><br>·<“斩胄之剑”>和<“破胄之锤”>周期性飞向场上攻击力最低的一名干员并自爆，使目标及其周围8格的干员{{术语|ba.stun|晕眩}}，每秒受到物理伤害，随后返回<假想敌：胄>身边；飞行途中失去无敌且受到一定次数伤害后会被击落；被击落后，视为地面单位且受到的伤害增加","假想敌：茧":"·对每个场地上当前生命值最高的3个我方单位造成远程物理伤害<br>·每损失一定生命值时，进入伪装状态并获得物理和法术闪避<br>·【淤困捕食】在若干我方单位所在地块召唤<淤困之茧>，捆绑目标（使其无法攻击、阻挡和开启技能）<br>{{color|#FF4F0B|隐秘核心}}<br>·在模拟中达成特定条件并进入隐秘核心回合时，<假想敌：茧>将获得强化，普通攻击附加中毒并额外选择每个场地一名我方单位，【淤困捕食】目标数增加<br>·【悲惨之雨】释放酸雨覆盖一片场地，使场地上所有我方单位攻击速度下降并持续受到真实伤害","假想敌：铳":"·优先攻击防御力最高的单位<br>·攻击时附带{{术语|ba.dt.erosion|侵蚀损伤}}<br>·对同一个目标进行攻击时，攻击速度逐渐提升<br>·【最终之罚】停止攻击，移动速度大幅提升，向全场防御力最高的单位冲锋。技能持续期间，无法被阻挡，并对经过的单位造成物理伤害<br>{{color|#FF4F0B|隐秘核心}}<br>·【未尽的告解】在模拟中达成特定条件并进入隐秘核心回合时，场上出现<“碎铳之簧”>，同时<假想敌：铳>受到的物理与法术伤害大幅降低<br>·【盲信之誓】与场上所有<“碎铳之簧”>连结，<“碎铳之簧”>受到伤害时以一定比例传递给<假想敌：铳>，处于【盲信之誓】连结上的我方单位每秒受到物理伤害<br>·【末日布道】持续召唤场上所有<“碎铳之簧”>向自身移动，<“碎铳之簧”>移动速度大幅提升并免疫伤害，对经过的我方单位造成物理伤害","假想敌：鳍":"·攻击附带{{术语|ba.dt.neural|神经损伤}}<br>·未被阻挡时获得特殊护盾，使自身受到的物理与法术伤害降低；被阻挡时消耗特殊护盾，并使下次攻击造成的伤害提升<br>※【离子环波】对范围内所有我方单位造成法术伤害并附带{{术语|ba.dt.neural|神经损伤}}<br>{{color|#FF4F0B|隐秘核心}}<br>·在模拟中达成特定条件并进入隐秘核心回合时，<假想敌：鳍>将获得强化，攻击会在多个我方单位间跳跃，每次跳跃伤害降低<br>·连续攻击同一目标时提升该次攻击造成的伤害，并增加跳跃次数<br>·在场时变为雷暴天气，周期性雷击站位密集的我方单位","盐风主教昆图斯":"·同时攻击防御最高的两个单位<br>·【大潮】对所有我方单位造成法术和{{术语|ba.dt.neural|神经损伤}}<br>·【崩坍】对若干我方单位造成物理伤害<br>·【断裂生殖】召唤子代缠绕我方单位使其{{术语|ba.stun|晕眩}}<br>·【物种爆发】战斗经过较长时间后扣除所有目标生命","矩兽":"·【明力】{{术语|ba.stun|晕眩}}、{{术语|ba.cold|寒冷}}、{{术语|ba.frozen|冻结}}等{{术语|ba.debuff|异常状态}}的持续时间大幅降低，受到的物理与法术伤害大幅降低，被阻挡或停止移动时伤害降低效果减少<br>·【尚同】持续对周围造成物理伤害，每次被阻挡时对周围额外造成一次高额物理伤害<br>·【非命】生命值首次低于50%时，自身占用阻挡数、攻击力与移动速度提升<br>·【兼爱】自身被击倒或退场时，使场上除<后兽>以外的所有敌人退场，对场上所有友方单位造成一次无视{{术语|ba.invisible|隐匿}}的高额物理伤害","阿利斯泰尔，帝国余晖":"·生命值降至一半及以下时，防御力及法术抗性提升，【莫非王土】每次活化两件装备<br>·【斥退】战斗经过较长时间后，对全场我方单位造成法术溅射伤害, 并扣除所有目标生命<br>·【王权号令】锁定一个我方单位及其周围四格，对范围内目标造成一次高额物理伤害并在此范围内的地块上生成随机装备<br>·【莫非王土】场上存在装备时，使一件装备活化，不同的装备将产生不同效果。"};
+const STORE_KEY='guard_protocol_roster_v1';
+const CAT_LABEL={stack:'叠层能力',combat:'战斗能力',prep:'整备特性'};
+const BIG_COVENANTS=['阿戈尔','卡西米尔','莱塔尼亚','萨尔贡','维多利亚','乌萨斯','谢拉格','叙拉古','炎','伊比利亚'];
+const TIME_LABEL={battle:'战斗中',bnode:'战斗节点',gain:'获得时',rest:'休整期',shop:'刷新/售出',other:'其他时机'};
+const TIMING_RULES=[
+  ['进入休整期时','rest'],['休整期开始时','rest'],['休整期结束时','rest'],
+  ['战斗开始时','bnode'],['战斗结束时','bnode'],['战斗中','battle'],
+  ['获得时','gain'],['刷新时','shop'],['售出时','shop']
+];
+
+let data=[], elite=false, state={tier:new Set(),cov:new Set(),cat:new Set(),time:new Set(),q:'',sort:'tierAsc',enemyType:'leader',enemyGroups:new Set(),enemyQ:''};
+
+/* ---------- 分析：从句、类别、时机 ---------- */
+function splitClauses(text){
+  const out=[];let buf='',depth=0;
+  for(const ch of (text||'')){
+    if(ch==='（'||ch==='(')depth++;
+    else if(ch==='）'||ch===')')depth=Math.max(0,depth-1);
+    if((ch==='；'||ch===';')&&depth===0){if(buf.trim())out.push(buf.trim());buf='';}
+    else buf+=ch;
+  }
+  if(buf.trim())out.push(buf.trim());
+  return out;
+}
+function timingOf(seg){
+  for(const [kw,g] of TIMING_RULES) if(seg.includes(kw)) return g;
+  return 'other';
+}
+function catsOf(seg){
+  const s=new Set();
+  const layerStat=/每叠加[^；]*层[，,][^；]*(攻击力|攻击速度|技力|生命上限|生命|伤害|上限|回复)/.test(seg);
+  const layerGain=!layerStat && (
+    /层数\s*\+/.test(seg)||/叠加[^；]*层数/.test(seg)||/临时层数/.test(seg)||
+    /层数为固定层数/.test(seg)||/叠层上限/.test(seg)||/层数提升/.test(seg)||
+    /提升盟约层数/.test(seg)||/额外\+/.test(seg)||/转化[^；]*层数/.test(seg)
+  );
+  const combat=/攻击力|攻击速度|技力|生命上限|弱点伤害|寒冷|冻结|沉睡|眩晕|侵蚀损伤|元素损伤|再部署时间|召唤|回复\d|造成的伤害|基础生命/.test(seg)||layerStat;
+  if(layerGain)s.add('stack');
+  if(combat)s.add('combat');
+  if(!s.size)s.add('prep');
+  return s;
+}
+function analyze(r){
+  const segs=splitClauses(r.trait);
+  const cats=new Set(),times=new Set();
+  segs.forEach(seg=>{catsOf(seg).forEach(c=>cats.add(c));times.add(timingOf(seg));});
+  if(!segs.length){cats.add('prep');times.add('other');}
+  r._cats=cats;r._times=times;
+  return r;
+}
+
+/* ---------- 数据规范化 ---------- */
+function normTier(v){const m=String(v||'').match(/(\d)/);return m?m[1]+'阶':String(v||'未知').trim();}
+function splitCov(v){return String(v||'').split(/[、,，/\s]+/).map(s=>s.trim()).filter(Boolean);}
+function normRecords(rows){
+  return rows.map((r,i)=>{
+    const name=String(r.name??r['干员']??'').trim();
+    if(!name)return null;
+    const tier=normTier(r.tier??r['阶级']);
+    const covs=Array.isArray(r.covenants)?r.covenants:splitCov(r.covenants??r['盟约']);
+    let trait=r.trait??r['特性']??'';
+    if(r.trigger??r['触发']){const t=String(r.trigger??r['触发']).trim();if(t)trait=t+(trait?','+trait:'');}
+    return analyze({id:i,name,tier,covenants:covs.map(String),trait:String(trait||'').trim()});
+  }).filter(Boolean);
+}
+
+/* ---------- CSV / TSV / JSON 解析 ---------- */
+function parseDelimited(text,delim){
+  const rows=[];let row=[],cell='',q=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(ch==='"'){if(q&&text[i+1]==='"'){cell+='"';i++;}else q=!q;}
+    else if(ch===delim&&!q){row.push(cell);cell='';}
+    else if(ch==='\n'&&!q){row.push(cell);rows.push(row);row=[];cell='';}
+    else if(ch==='\r'&&!q){/*skip*/}
+    else cell+=ch;
+  }
+  if(cell!==''||row.length){row.push(cell);rows.push(row);}
+  return rows.filter(r=>r.some(c=>String(c).trim()!==''));
+}
+function findIdx(head,keys){
+  return head.findIndex(h=>keys.some(k=>String(h).trim().toLowerCase()===k.toLowerCase()));
+}
+function parseInput(text){
+  const t=text.trim();if(!t)throw new Error('内容为空');
+  if(t[0]==='['||t[0]==='{'){
+    let j;try{j=JSON.parse(t);}catch(e){throw new Error('JSON 解析失败：'+e.message);}
+    if(!Array.isArray(j))j=[j];
+    return normRecords(j);
+  }
+  const delim=t.includes('\t')?'\t':(t.includes(',')?',':'\t');
+  const rows=parseDelimited(t,delim);
+  if(rows.length<2)throw new Error('至少需要表头和一行数据');
+  const head=rows[0];
+  const iN=findIdx(head,['干员','名称','name','operator']);
+  const iT=findIdx(head,['阶级','阶','tier','rank']);
+  const iC=findIdx(head,['盟约','covenant']);
+  const iTr=findIdx(head,['触发','时机','trigger']);
+  const iE=findIdx(head,['特性','效果','effect','trait','描述']);
+  const isHeader=iN>=0||iT>=0||iC>=0||iE>=0;
+  const start=isHeader?1:0;
+  const n=isHeader?(iN>=0?iN:0):0,ti=isHeader?(iT>=0?iT:1):1,ci=isHeader?(iC>=0?iC:2):2;
+  const tri=isHeader?iTr:-1,ei=isHeader?(iE>=0?iE:(iTr>=0?iTr+1:3)):3;
+  return normRecords(rows.slice(start).map(r=>{
+    const tail=r.slice(Math.max(0,ei)).map(x=>String(x??''));
+    while(tail.length&&!tail[tail.length-1].trim())tail.pop();
+    return {name:r[n]||'',tier:r[ti]||'',covenants:r[ci]||'',trigger:tri>=0?(r[tri]||''):'',trait:tail.join(',')};
+  }));
+}
+
+/* ---------- 精锐数值显示 ---------- */
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function mark(v){return '<span class="val">'+v+'</span>';}
+function renderTrait(text){
+  let s=String(text||'');
+  if(s.includes('精锐：')){
+    const i=s.indexOf('精锐：');
+    if(elite)s=s.slice(i+3);
+    else s=s.slice(0,i).replace(/^普通：/,'').replace(/[（(][^）)]*晋升为精锐[^）)]*[）)]/g,'');
+  }else s=s.replace(/^普通：/,'');
+  s=s.replace(/[；;，,\s]+$/,'').trim();
+  if(!s)return '<span style="color:#94a3b8">（原表特性为空）</span>';
+  s=esc(s);
+  s=s.replace(/(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)\/秒/g,(m,a,b)=>mark(elite?b:a)+'/秒');
+  s=s.replace(/(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)/g,(m,a,b)=>mark(elite?b:a));
+  return s;
+}
+
+
+/* ---------- 盟约信息（点击盟约筛选时展示） ---------- */
+function wikiFmt(s){
+  let t=String(s||'').replace(/<!--[\s\S]*?-->/g,'');
+  t=esc(t);
+  t=t.replace(/&lt;br\s*\/?&gt;/g,'<br>').replace(/&lt;hr\s*\/?&gt;/g,'<hr>');
+  t=t.replace(/\{\{修正lite\|([^|}]+)[^}]*\}\}/g,'$1');
+  t=t.replace(/\{\{color\|([^|}]+)\|([^}]*)\}\}/g,(m,col,txt)=>'<span style="color:'+col+'">'+txt+'</span>');
+  t=t.replace(/\{\{术语\|[^|}]+\|([^}]*)\}\}/g,'$1');
+  t=t.replace(/\{\{异常效果\|([^}]*)\}\}/g,'$1');
+  t=t.replace(/\{\{特殊机制\|([^|}]+)(?:\|[^}]*)?\}\}/g,'$1');
+  t=t.replace(/\{\{popup\|内容=([^}]*)\}\}/g,'（$1）');
+  t=t.replace(/\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g,'$1');
+  t=t.replace(/'''([^']+)'''/g,'<b>$1</b>');
+  t=t.replace(/<hr>/g,'<div class="covhr"></div>');
+  return t;
+}
+function renderCovInfo(){
+  const box=document.getElementById('covInfo');
+  const sel=[...state.cov];
+  if(!sel.length){box.innerHTML='<div class="ci-head">盟约信息 · 点击左侧盟约筛选按钮查看该盟约的激活条件与效果</div>';return;}
+  const cards=sel.map(n=>{
+    const c=PRTS.covs.find(x=>x.name===n);
+    if(!c)return '<div class="covcard"><div class="ct"><span class="cn">'+esc(n)+'</span></div><div class="ce" style="color:#94a3b8">（该盟约暂无 PRTS 说明数据）</div></div>';
+    const ops=c.operators.length?'<div class="co">关联干员（'+c.operators.length+'）：'+c.operators.map(esc).join('、')+'</div>':'';
+    return '<div class="covcard"><div class="ct"><span class="cn">'+esc(c.name)+'</span>'+
+      '<span class="cb '+(c.type==='附加盟约'?'minor':'')+'">'+esc(c.type)+'</span>'+
+      '<span class="cp">激活人数 '+c.count+'</span></div>'+
+      '<div class="ce">'+wikiFmt(c.effect)+'</div>'+ops+'</div>';
+  }).join('');
+  box.innerHTML='<div class="ci-head">盟约信息 · 当前选中 '+sel.length+' 项</div><div class="ci-body">'+cards+'</div>';
+}
+
+/* ---------- 敌人信息 ---------- */
+function renderEnemyFilters(){
+  document.querySelectorAll('#fEnemyType .chip').forEach(b=>b.classList.toggle('on',b.dataset.et===state.enemyType));
+  document.getElementById('fGroupWrap').style.display=state.enemyType==='normal'?'':'none';
+  document.getElementById('fGroup').innerHTML=PRTS.trainGroups.map(g=>
+    '<button class="chip echip '+(state.enemyGroups.has(g.name)?'on':'')+'" data-v="'+esc(g.name)+'">'+esc(g.name)+'</button>').join('');
+  document.querySelectorAll('#fGroup .chip').forEach(b=>b.onclick=()=>{
+    const v=b.dataset.v;
+    if(state.enemyGroups.has(v))state.enemyGroups.delete(v);else state.enemyGroups.add(v);
+    renderEnemyFilters();renderEnemy();
+  });
+}
+function levelTable(){
+  const h='<tr><th>模式</th>'+PRTS.leaderNames.map(n=>'<th>'+esc(n)+'</th>').join('')+'</tr>';
+  const b=PRTS.leaderRows.map(r=>'<tr><td>'+esc(r.mode)+'</td>'+r.hp.map(pair=>{
+    const v=pair[0],rv=pair[1];
+    return '<td>'+(v!=null?v.toLocaleString():'-')+(rv!=null?'<div class="secret">'+rv.toLocaleString()+'</div>':'')+'</td>';
+  }).join('')+'</tr>').join('');
+  return '<table class="lvltable"><thead>'+h+'</thead><tbody>'+b+'</tbody></table>';
+}
+function renderEnemy(){
+  const q=state.enemyQ.trim().toLowerCase();
+  let cnt=0,total=0,html='';
+  if(state.enemyType==='leader'){
+    const list=PRTS.leaderNames.map((n,i)=>({n,s:PRTS.leaderSims[i]})).filter(x=>!q||x.n.toLowerCase().includes(q));
+    total=PRTS.leaderNames.length;cnt=list.length;
+    html=list.map(({n,s})=>{
+      const d=s.despair||{};
+      const cells='<div class="simcell"><div class="sl">绝境模拟 · 普通</div><div class="sv">'+
+          (d.v!=null?d.v.toLocaleString():'-')+'</div></div>'+
+        '<div class="simcell"><div class="sl">绝境模拟 · 隐秘核心</div><div class="sv secret">'+
+          (d.r!=null?d.r.toLocaleString():'-')+'</div></div>';
+      const ab=LEADER_ABILITY[n]||'';
+      const mech=ab?'<div class="mech"><div class="mech-t">敌人机制</div><div class="mech-b">'+wikiFmt(ab)+'</div></div>':'';
+      return '<article class="ecard"><div class="en">'+esc(n)+'</div><div class="simrow">'+cells+'</div>'+mech+'</article>';
+    }).join('');
+  
+}else{
+    let groups=PRTS.trainGroups;
+    if(state.enemyGroups.size)groups=groups.filter(g=>state.enemyGroups.has(g.name));
+    if(q)groups=groups.map(g=>({...g,enemies:g.enemies.filter(e=>e.toLowerCase().includes(q))})).filter(g=>g.enemies.length);
+    total=PRTS.trainGroups.length;cnt=groups.length;
+    html=groups.map(g=>'<article class="ecard gcard"><div class="en">'+esc(g.name)+
+      ' <span style="font-size:11px;color:var(--muted)">'+g.enemies.length+' 名</span></div>'+
+      '<div class="gd">'+esc(g.desc)+'</div><div class="egroups">'+
+      g.enemies.map(e=>'<span class="eg">'+esc(e)+'</span>').join('')+'</div></article>').join('');
+  }
+  document.getElementById('enemyCnt').textContent=cnt;
+  document.getElementById('enemyTotal').textContent=total;
+  document.getElementById('enemyExpr').textContent=(state.enemyType==='leader'?'领袖':'普通敌人')+
+    (state.enemyGroups.size?' · 分组 {'+[...state.enemyGroups].join('、')+'}':'')+
+    (q?' · 搜索含 "'+state.enemyQ+'"':'');
+  document.getElementById('enemyGrid').innerHTML=html||'<div class="empty">没有符合条件的敌人，试试放宽筛选。</div>';
+}
+/* ---------- 渲染 ---------- */
+function chip(value,label,group,cls,on){
+  return `<button class="chip ${cls||''} ${on?'on':''}" data-g="${group}" data-v="${esc(value)}">${esc(label)}</button>`;
+}
+function renderFilters(){
+  const tiers=[...new Set(data.map(r=>r.tier))].sort((a,b)=>parseInt(a)-parseInt(b));
+  const covs=[...new Set(data.flatMap(r=>r.covenants))].sort((a,b)=>a.localeCompare(b,'zh'));
+  document.getElementById('fTier').innerHTML=tiers.map(t=>chip(t,t,'tier','',state.tier.has(t))).join('');
+  document.getElementById('fCovMajor').innerHTML=BIG_COVENANTS.filter(c=>covs.includes(c)).map(c=>chip(c,c,'cov','',state.cov.has(c))).join('');
+  document.getElementById('fCovMinor').innerHTML=covs.filter(c=>!BIG_COVENANTS.includes(c)).map(c=>chip(c,c,'cov','',state.cov.has(c))).join('');
+  document.getElementById('fCat').innerHTML=Object.keys(CAT_LABEL).map(c=>chip(c,CAT_LABEL[c],'cat',c,state.cat.has(c))).join('');
+  document.getElementById('fTime').innerHTML=Object.keys(TIME_LABEL).map(t=>chip(t,TIME_LABEL[t],'time','time',state.time.has(t))).join('');
+  document.getElementById('nestedTime').classList.toggle('locked',!state.cat.has('stack'));
+  document.querySelectorAll('.chip:not(.echip)').forEach(b=>b.onclick=()=>toggle(b.dataset.g,b.dataset.v));
+}
+function toggle(g,v){
+  const s=state[g];
+  if(s.has(v))s.delete(v);else s.add(v);
+  if(g==='cat'){
+    if(v==='stack'&&!s.has('stack'))state.time.clear();
+    if(state.time.size&&!s.has('stack'))s.add('stack');
+  }
+  if(g==='time'&&state.time.size&&!state.cat.has('stack'))state.cat.add('stack');
+  renderFilters();render();
+}
+function matches(r){
+  if(state.tier.size&&!state.tier.has(r.tier))return false;
+  if(state.cov.size&&!r.covenants.some(c=>state.cov.has(c)))return false;
+  for(const c of state.cat) if(!r._cats.has(c))return false;
+  if(state.time.size){
+    if(!r._cats.has('stack'))return false;
+    if(![...r._times].some(t=>state.time.has(t)))return false;
+  }
+  if(state.q){
+    const q=state.q.toLowerCase();
+    if(!r.name.toLowerCase().includes(q)&&!r.trait.toLowerCase().includes(q))return false;
+  }
+  return true;
+}
+function exprText(){
+  const parts=[];
+  if(state.tier.size)parts.push('阶级 ∈ {'+[...state.tier].join('、')+'}');
+  if(state.cov.size)parts.push('盟约 ∈ {'+[...state.cov].join('、')+'}');
+  if(state.cat.size)parts.push('特性 ∈ {'+[...state.cat].map(c=>CAT_LABEL[c]).join('、')+'}');
+  if(state.time.size)parts.push('叠层时机 ∈ {'+[...state.time].map(t=>TIME_LABEL[t]).join('、')+'}');
+  if(state.q)parts.push('搜索 ≈ "'+state.q+'"');
+  return parts.length?parts.join(' ∧ ')+(elite?'　｜　显示：精锐效果':'　｜　显示：非精锐效果'):(elite?'当前无筛选　｜　显示：精锐效果':'当前未设置筛选条件');
+}
+function render(){
+  let list=data.filter(matches);
+  const tn=r=>parseInt(r.tier)||0;
+  if(state.sort==='name')list.sort((a,b)=>a.name.localeCompare(b.name,'zh'));
+  else if(state.sort==='tierDesc')list.sort((a,b)=>tn(b)-tn(a)||a.name.localeCompare(b.name,'zh'));
+  else list.sort((a,b)=>tn(a)-tn(b)||a.name.localeCompare(b.name,'zh'));
+  document.getElementById('cnt').textContent=list.length;
+  document.getElementById('total').textContent=data.length;
+  document.getElementById('expr').textContent=exprText();
+  document.getElementById('grid').innerHTML=list.length?list.map(r=>{
+    const tags=[...r._cats].map(c=>`<span class="tag ${c}">${CAT_LABEL[c]}</span>`).join('')+
+      [...r._times].filter(t=>t!=='other').slice(0,2).map(t=>`<span class="tag time">${TIME_LABEL[t]}</span>`).join('');
+    return `<article class="card">
+      <div class="chead"><span class="cname">${esc(r.name)}</span><span class="tier t${tn(r)}">${esc(r.tier)}</span></div>
+      <div class="covs">${r.covenants.map(c=>`<span class="cov">${esc(c)}</span>`).join('')||'<span class="cov">无盟约</span>'}</div>
+      <div class="tags">${tags}</div>
+      <div class="trait">${renderTrait(r.trait)}</div>
+    </article>`;
+  }).join(''):'<div class="empty">没有符合条件的干员，试试减少筛选条件或清空筛选。</div>';
+  renderCovInfo();
+}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200);}
+
+/* ---------- 数据管理 ---------- */
+function load(){
+  try{const raw=localStorage.getItem(STORE_KEY);if(raw){const j=JSON.parse(raw);if(Array.isArray(j)&&j.length)return j.map(analyze);}}catch(e){}
+  return DEFAULT_DATA.map(r=>analyze({...r}));
+}
+function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(data.map(r=>({name:r.name,tier:r.tier,covenants:r.covenants,trait:r.trait}))));}catch(e){toast('本地存储失败：'+e.message);}}
+function download(name,text,type){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type}));
+  a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function toCsv(){
+  const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
+  return ['干员,阶级,盟约,特性'].concat(data.map(r=>[q(r.name),q(r.tier),q(r.covenants.join('、')),q(r.trait)].join(','))).join('\r\n');
+}
+
+/* ---------- 事件 ---------- */
+document.getElementById('eliteSeg').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  elite=b.dataset.elite==='1';
+  document.querySelectorAll('#eliteSeg button').forEach(x=>x.classList.toggle('on',x===b));
+  render();
+};
+document.getElementById('search').oninput=e=>{state.q=e.target.value.trim();render();};
+document.getElementById('sort').onchange=e=>{state.sort=e.target.value;render();};
+document.getElementById('clearBtn').onclick=()=>{state.tier.clear();state.cov.clear();state.cat.clear();state.time.clear();state.q='';document.getElementById('search').value='';renderFilters();render();};
+document.getElementById('allBtn').onclick=()=>{
+  state.tier=new Set(data.map(r=>r.tier));
+  state.cov=new Set(data.flatMap(r=>r.covenants));
+  state.cat=new Set(Object.keys(CAT_LABEL));
+  state.time=new Set(Object.keys(TIME_LABEL));
+  state.q='';document.getElementById('search').value='';
+  renderFilters();render();
+};
+const mask=document.getElementById('mask');
+document.getElementById('openData').onclick=()=>mask.classList.add('show');
+document.getElementById('closeData').onclick=()=>mask.classList.remove('show');
+mask.onclick=e=>{if(e.target===mask)mask.classList.remove('show');};
+document.getElementById('file').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();rd.onload=()=>{document.getElementById('paste').value=rd.result;};rd.readAsText(f,'UTF-8');
+};
+document.getElementById('importBtn').onclick=()=>{
+  const msg=document.getElementById('msg');
+  try{
+    const rows=parseInput(document.getElementById('paste').value);
+    if(!rows.length)throw new Error('未解析到有效干员');
+    data=rows;save();renderFilters();render();
+    msg.className='msg ok';msg.textContent='成功导入 '+rows.length+' 名干员';
+    toast('已导入 '+rows.length+' 名干员');
+  }catch(err){msg.className='msg err';msg.textContent=err.message;}
+};
+document.getElementById('exportJson').onclick=()=>{
+  download('卫戍协议_干员数据.json',JSON.stringify(data.map(r=>({name:r.name,tier:r.tier,covenants:r.covenants,trait:r.trait})),null,2),'application/json');toast('已导出 JSON');
+};
+document.getElementById('exportCsv').onclick=()=>{download('卫戍协议_干员数据.csv','\ufeff'+toCsv(),'text/csv;charset=utf-8');toast('已导出 CSV');};
+document.getElementById('resetBtn').onclick=()=>{
+  data=DEFAULT_DATA.map(r=>analyze({...r}));save();renderFilters();render();
+  document.getElementById('msg').className='msg ok';document.getElementById('msg').textContent='已恢复内置 '+data.length+' 名干员';toast('已恢复内置数据');
+};
+
+
+/* ---------- 一级分类与敌人筛选事件 ---------- */
+document.getElementById('mainTabs').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const tab=b.dataset.tab;
+  document.querySelectorAll('#mainTabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.getElementById('operatorView').style.display=tab==='operator'?'':'none';
+  document.getElementById('enemyView').style.display=tab==='enemy'?'':'none';
+  if(tab==='enemy')renderEnemy();else render();
+};
+document.getElementById('fEnemyType').onclick=e=>{
+  const b=e.target.closest('[data-et]');if(!b)return;
+  state.enemyType=b.dataset.et;renderEnemyFilters();renderEnemy();
+};
+document.getElementById('enemySearch').oninput=e=>{state.enemyQ=e.target.value.trim();renderEnemy();};
+document.getElementById('enemyClear').onclick=()=>{
+  state.enemyGroups.clear();state.enemyQ='';document.getElementById('enemySearch').value='';
+  renderEnemyFilters();renderEnemy();
+};
+
+/* ---------- 启动 ---------- */
+data=load();
+document.getElementById('dataInfo').textContent='· 内置 '+DEFAULT_DATA.length+' 名干员';
+renderFilters();render();
+renderEnemyFilters();renderEnemy();
+</script>
+</body>
+</html>
